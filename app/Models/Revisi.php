@@ -22,10 +22,10 @@ class Revisi extends Model
         'catatan_admin',
         'status',
         'tanggal_selesai',
-         'preview_link', // ✅ TAMBAH
-        'catatan_hasil', // ✅ TAMBAH
-        'preview_expired_at', // ✅ TAMBAH
-        'is_preview_active', // ✅ TAMBAH
+        'preview_link',
+        'catatan_hasil',
+        'preview_expired_at',
+        'is_preview_active',
     ];
 
     protected $casts = [
@@ -36,6 +36,8 @@ class Revisi extends Model
         'tanggal_selesai' => 'datetime',
         'preview_expired_at' => 'datetime',
         'is_preview_active' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     // Relasi
@@ -68,10 +70,25 @@ class Revisi extends Model
     public function scopeByUser($query, $userId)
     {
         return $query->whereHas('pesanan', function($q) use ($userId) {
-            // ✅ PERBAIKAN: Deteksi otomatis kolom user
             $column = \Schema::hasColumn('pesanan', 'client_id') ? 'client_id' : 'user_id';
             $q->where($column, $userId);
         });
+    }
+
+    // Accessor untuk link preview
+    public function getPreviewLinkAttribute($value)
+    {
+        return $value ?: $this->catatan_admin;
+    }
+
+    // Mutator untuk link preview
+    public function setPreviewLinkAttribute($value)
+    {
+        $this->attributes['preview_link'] = $value;
+        // Juga simpan di catatan_admin untuk kompatibilitas
+        if (!empty($value)) {
+            $this->attributes['catatan_admin'] = $value;
+        }
     }
 
     // Helper Methods
@@ -109,10 +126,10 @@ class Revisi extends Model
         return !empty($this->file_hasil) && is_array($this->file_hasil);
     }
 
-    // ✅ TAMBAHAN: Check if has link preview
+    // Check if has link preview
     public function hasLinkPreview()
     {
-        return !empty($this->catatan_admin) && filter_var($this->catatan_admin, FILTER_VALIDATE_URL);
+        return !empty($this->preview_link) && filter_var($this->preview_link, FILTER_VALIDATE_URL);
     }
 
     // Get total files count
@@ -167,32 +184,27 @@ class Revisi extends Model
         return basename($this->file_hasil[$index]);
     }
 
-    // ✅ TAMBAHAN: Get link domain untuk display
+    // Get link domain untuk display
     public function getLinkDomain()
     {
         if (!$this->hasLinkPreview()) {
             return null;
         }
         
-        $parsedUrl = parse_url($this->catatan_admin);
+        $parsedUrl = parse_url($this->preview_link);
         $host = $parsedUrl['host'] ?? null;
         
         if ($host) {
-            // Hapus 'www.' jika ada
             $host = preg_replace('/^www\./', '', $host);
         }
         
         return $host;
     }
 
-    // ✅ TAMBAHAN: Get catatan hasil dari metadata
+    // Get catatan hasil
     public function getCatatanHasil()
     {
-        if (empty($this->file_hasil_metadata) || !is_array($this->file_hasil_metadata)) {
-            return null;
-        }
-        
-        return $this->file_hasil_metadata['catatan_hasil'] ?? null;
+        return $this->catatan_hasil;
     }
 
     // Check if revisi can be edited
@@ -213,10 +225,20 @@ class Revisi extends Model
         return $this->status === 'Sedang Dikerjakan';
     }
 
-    // ✅ TAMBAHAN: Check if revisi is ready for completion (ada link preview)
+    // Check if revisi is ready for completion (ada link preview)
     public function isReadyForCompletion()
     {
         return $this->hasLinkPreview();
+    }
+
+    // Check if preview link is expired
+    public function isPreviewExpired()
+    {
+        if (!$this->preview_expired_at) {
+            return false;
+        }
+        
+        return now()->gt($this->preview_expired_at);
     }
 
     // Boot method untuk auto increment revisi_ke
@@ -233,6 +255,11 @@ class Revisi extends Model
 
             if (empty($revisi->status)) {
                 $revisi->status = 'Diminta';
+            }
+
+            // Set default preview expired date
+            if (empty($revisi->preview_expired_at)) {
+                $revisi->preview_expired_at = now()->addDays(7);
             }
         });
 

@@ -38,6 +38,12 @@
 
     .card {
         transition: box-shadow 0.3s ease, transform 0.3s ease;
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        border: 1px solid #e5e7eb;
     }
 
     .revisi-card:hover {
@@ -51,29 +57,39 @@
 
     .btn-primary, .btn-success, .btn-secondary, .btn-warning {
         transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        color: white;
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
     }
 
     .btn-primary:hover, .btn-success:hover, .btn-secondary:hover, .btn-warning:hover {
         transform: translateY(-2px);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-    }
-
-    .btn-warning {
-        background-color: #f59e0b;
-        color: white;
-        padding: 0.5rem 1rem;
-        border-radius: 0.5rem;
-        font-weight: 500;
-        transition: all 0.2s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .btn-warning:hover {
-        background-color: #d97706;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
     }
 
     .search-input, .filter-input {
@@ -100,6 +116,61 @@
     @keyframes pulse {
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.9; transform: scale(1.05); }
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-info {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    /* Link dalam catatan admin */
+    .admin-link {
+        color: #3b82f6;
+        text-decoration: underline;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .admin-link:hover {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .admin-link-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .admin-link-icon svg {
+        width: 14px;
+        height: 14px;
     }
 </style>
 
@@ -276,18 +347,52 @@
             <p class="text-sm text-gray-700">{{ Str::limit($item->catatan_revisi, 150) }}</p>
         </div>
 
-        {{-- ✅ CATATAN ADMIN (jika ada) --}}
-        @if($item->status == 'Selesai' && $item->catatan_admin)
-        <div class="bg-green-50 p-4 rounded-lg mb-4 border-l-4 border-green-500">
-            <p class="text-xs text-green-700 mb-2 font-medium flex items-center gap-1">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                Catatan dari Admin:
-            </p>
-            <p class="text-sm text-green-800">{{ $item->catatan_admin }}</p>
+        {{-- ✅ CATATAN ADMIN dengan LINK HASIL REVISI --}}
+@if($item->status == 'Selesai' && $item->catatan_admin)
+<div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg mb-4 border-l-4 border-blue-500">
+    <p class="text-xs text-blue-700 mb-2 font-medium flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Catatan dari Admin:
+    </p>
+    <p class="text-sm text-gray-800 mb-2">{!! nl2br(e($item->catatan_admin)) !!}</p>
+    
+    {{-- 🔧 LINK HASIL REVISI - BISA DIKLIK --}}
+    @if($item->link_hasil)
+        <div class="mt-3">
+            <p class="text-xs text-blue-700 mb-2 font-medium">Link Hasil Revisi:</p>
+            @if(is_array($item->link_hasil))
+                @foreach($item->link_hasil as $linkIndex => $link)
+                    <div class="mt-2 p-3 bg-white rounded border border-blue-200 hover:border-blue-400 transition">
+                        <a href="{{ is_array($link) ? ($link['url'] ?? $link) : $link }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer"
+                           class="admin-link text-sm flex items-center gap-2 admin-link-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                            {{ is_array($link) ? ($link['title'] ?? 'Link Hasil Revisi ' . ($loop->iteration)) : 'Link Hasil Revisi ' . ($loop->iteration) }}
+                        </a>
+                    </div>
+                @endforeach
+            @else
+                <div class="mt-2 p-3 bg-white rounded border border-blue-200 hover:border-blue-400 transition">
+                    <a href="{{ $item->link_hasil }}" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="admin-link text-sm flex items-center gap-2 admin-link-icon">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                        Klik untuk melihat hasil revisi
+                    </a>
+                </div>
+            @endif
         </div>
-        @endif
+    @endif
+</div>
+@endif
 
         <div class="flex flex-wrap gap-2 pt-4 border-t border-gray-200">
             <a href="{{ route('client.revisi.show', $item) }}" class="btn-primary text-sm flex items-center gap-2">

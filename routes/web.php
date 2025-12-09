@@ -117,17 +117,16 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Kelola Layanan
-    // Dalam group admin layanan
-Route::prefix('layanan')->name('layanan.')->group(function () {
-    Route::get('/', [AdminLayananController::class, 'index'])->name('index');
-    Route::get('/search', [AdminLayananController::class, 'search'])->name('search'); // 🔍 SEARCH
-    Route::get('/create', [AdminLayananController::class, 'create'])->name('create');
-    Route::post('/', [AdminLayananController::class, 'store'])->name('store');
-    Route::get('/{layanan}/edit', [AdminLayananController::class, 'edit'])->name('edit');
-    Route::put('/{layanan}', [AdminLayananController::class, 'update'])->name('update');
-    Route::delete('/{layanan}', [AdminLayananController::class, 'destroy'])->name('destroy');
-    Route::patch('/{layanan}/toggle-status', [AdminLayananController::class, 'toggleStatus'])->name('toggle-status');
-});
+    Route::prefix('layanan')->name('layanan.')->group(function () {
+        Route::get('/', [AdminLayananController::class, 'index'])->name('index');
+        Route::get('/search', [AdminLayananController::class, 'search'])->name('search'); // 🔍 SEARCH
+        Route::get('/create', [AdminLayananController::class, 'create'])->name('create');
+        Route::post('/', [AdminLayananController::class, 'store'])->name('store');
+        Route::get('/{layanan}/edit', [AdminLayananController::class, 'edit'])->name('edit');
+        Route::put('/{layanan}', [AdminLayananController::class, 'update'])->name('update');
+        Route::delete('/{layanan}', [AdminLayananController::class, 'destroy'])->name('destroy');
+        Route::patch('/{layanan}/toggle-status', [AdminLayananController::class, 'toggleStatus'])->name('toggle-status');
+    });
 
     // Kelola Paket
     Route::prefix('paket')->name('paket.')->group(function () {
@@ -164,6 +163,8 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::post('/{pesanan}/upload-final', [AdminPesananController::class, 'uploadFinal'])->name('upload-final');
         Route::delete('/{pesanan}/delete-preview', [AdminPesananController::class, 'deletePreview'])->name('delete-preview');
         Route::patch('/{pesanan}/extend-preview', [AdminPesananController::class, 'extendPreview'])->name('extend-preview');
+        Route::post('/{pesanan}/create-revisi', [AdminPesananController::class, 'createRevisi'])->name('create-revisi'); // ✅ BARU
+        Route::post('/{pesanan}/complete-revisi', [AdminPesananController::class, 'completeRevisi'])->name('complete-revisi'); // ✅ BARU
     });
 
     // Kelola Client
@@ -185,6 +186,7 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::post('/{pesanan}/create-pelunasan', [AdminInvoiceController::class, 'createPelunasan'])->name('create-pelunasan');
         Route::get('/{invoice}', [AdminInvoiceController::class, 'show'])->name('show');
         Route::get('/{invoice}/download', [AdminInvoiceController::class, 'download'])->name('download');
+        Route::delete('/{invoice}', [AdminInvoiceController::class, 'destroy'])->name('destroy'); // ✅ BARU
     });
 
     // Verifikasi Pembayaran
@@ -205,7 +207,10 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::get('/search', [AdminRevisiController::class, 'search'])->name('search'); // 🔍 SEARCH
         Route::get('/{revisi}', [AdminRevisiController::class, 'show'])->name('show');
         Route::patch('/{revisi}/update-status', [AdminRevisiController::class, 'updateStatus'])->name('update-status');
-        Route::patch('/{revisi}/upload-link', [AdminRevisiController::class, 'uploadLink'])->name('upload-link'); // ✅ BARU
+        Route::post('/{revisi}/upload-link', [AdminRevisiController::class, 'uploadLink'])->name('upload-link'); // ✅ TAMBAH INI (POST bukan PATCH)
+        Route::post('/{revisi}/send-notification', [AdminRevisiController::class, 'sendNotification'])->name('send-notification'); // ✅ TAMBAH INI
+        Route::post('/{revisi}/toggle-preview-status', [AdminRevisiController::class, 'togglePreviewStatus'])->name('toggle-preview-status'); // ✅ TAMBAH INI
+        Route::post('/{revisi}/extend-preview-link', [AdminRevisiController::class, 'extendPreviewLink'])->name('extend-preview-link'); // ✅ TAMBAH INI
         Route::get('/{revisi}/download/{index}', [AdminRevisiController::class, 'downloadFile'])->name('download-file');
         Route::delete('/{revisi}', [AdminRevisiController::class, 'destroy'])->name('destroy');
     });
@@ -215,8 +220,10 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::get('/keuangan', [AdminLaporanController::class, 'keuangan'])->name('keuangan');
         Route::get('/pemesanan', [AdminLaporanController::class, 'pemesanan'])->name('pemesanan');
         Route::get('/client', [AdminLaporanController::class, 'client'])->name('client');
+        Route::get('/revisi', [AdminLaporanController::class, 'revisi'])->name('revisi'); // ✅ TAMBAH INI
         Route::get('/export-keuangan', [AdminLaporanController::class, 'exportKeuangan'])->name('export-keuangan');
         Route::get('/export-pemesanan', [AdminLaporanController::class, 'exportPemesanan'])->name('export-pemesanan');
+        Route::get('/export-revisi', [AdminLaporanController::class, 'exportRevisi'])->name('export-revisi'); // ✅ TAMBAH INI
     });
 
     // Pengaturan Landing Page
@@ -225,12 +232,20 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::post('/update-logo', [AdminSettingController::class, 'updateLogo'])->name('update-logo');
         Route::post('/update-wa', [AdminSettingController::class, 'updateWa'])->name('update-wa');
         Route::post('/update-layanan-image', [AdminSettingController::class, 'updateLayananImage'])->name('update-layanan-image');
+        Route::post('/update-company-info', [AdminSettingController::class, 'updateCompanyInfo'])->name('update-company-info'); // ✅ TAMBAH INI
     });
 
     // Profil Admin
     Route::get('profil', [AdminProfilController::class, 'index'])->name('profil');
     Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
     Route::put('profil/change-password', [AdminProfilController::class, 'changePassword'])->name('profil.change-password');
+    
+    // Notifikasi Admin
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/badge-count', [AdminDashboardController::class, 'getNotificationBadgeCount'])->name('badge-count');
+        Route::post('/mark-as-read', [AdminDashboardController::class, 'markNotificationsAsRead'])->name('mark-as-read');
+        Route::get('/realtime', [AdminDashboardController::class, 'getRealtimeNotifications'])->name('realtime');
+    });
 });
 
 // ===== ROUTE CLIENT =====
@@ -241,15 +256,15 @@ Route::prefix('client')->middleware(['auth', 'client'])->name('client.')->group(
     Route::get('/dashboard/realtime-data', [ClientDashboardController::class, 'realtimeData'])->name('dashboard.realtime');
 
     // Lihat Layanan
-    // Dalam group client layanan
-Route::prefix('layanan')->name('layanan.')->group(function () {
-    Route::get('/', [ClientLayananController::class, 'index'])->name('index');
-    Route::get('/search', [ClientLayananController::class, 'search'])->name('search');
-    Route::get('/kategori/{kategori}', [ClientLayananController::class, 'byCategory'])->name('category');
-    Route::get('/{layanan}', [ClientLayananController::class, 'show'])->name('show');
-    Route::get('/api/featured', [ClientLayananController::class, 'getFeatured'])->name('api.featured');
-    Route::get('/api/stats', [ClientLayananController::class, 'getStats'])->name('api.stats');
-});
+    Route::prefix('layanan')->name('layanan.')->group(function () {
+        Route::get('/', [ClientLayananController::class, 'index'])->name('index');
+        Route::get('/search', [ClientLayananController::class, 'search'])->name('search');
+        Route::get('/kategori/{kategori}', [ClientLayananController::class, 'byCategory'])->name('category');
+        Route::get('/{layanan}', [ClientLayananController::class, 'show'])->name('show');
+        Route::get('/api/featured', [ClientLayananController::class, 'getFeatured'])->name('api.featured');
+        Route::get('/api/stats', [ClientLayananController::class, 'getStats'])->name('api.stats');
+    });
+
     // Pesanan
     Route::prefix('pesanan')->name('pesanan.')->group(function () {
         Route::get('/', [ClientPesananController::class, 'index'])->name('index');
@@ -261,6 +276,7 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::post('/{pesanan}/approve-preview', [ClientPesananController::class, 'approvePreview'])->name('approve-preview');
         Route::post('/{pesanan}/request-revision', [ClientPesananController::class, 'requestRevision'])->name('request-revision');
         Route::get('/{pesanan}/download-final', [ClientPesananController::class, 'downloadFinal'])->name('download-final');
+        Route::post('/{pesanan}/complete-revision', [ClientPesananController::class, 'completeRevision'])->name('complete-revision'); // ✅ TAMBAH INI
     });
 
     // Invoice
@@ -269,6 +285,7 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::get('/search', [ClientInvoiceController::class, 'search'])->name('search'); // 🔍 SEARCH
         Route::get('/{invoice}', [ClientInvoiceController::class, 'show'])->name('show');
         Route::get('/{invoice}/download', [ClientInvoiceController::class, 'download'])->name('download');
+        Route::get('/{invoice}/payment-instruction', [ClientInvoiceController::class, 'paymentInstruction'])->name('payment-instruction'); // ✅ TAMBAH INI
     });
 
     // Pembayaran
@@ -280,6 +297,7 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         Route::get('/{invoice_id}/show', [ClientPembayaranController::class, 'show'])->name('show');
         Route::delete('/{pembayaran_id}', [ClientPembayaranController::class, 'destroy'])->name('destroy');
         Route::get('/success/{pembayaran}', [ClientPembayaranController::class, 'success'])->name('success');
+        Route::get('/history', [ClientPembayaranController::class, 'history'])->name('history'); // ✅ TAMBAH INI
     });
 
     // Revisi
@@ -294,17 +312,46 @@ Route::prefix('layanan')->name('layanan.')->group(function () {
         // ✅ Routes untuk file hasil revisi
         Route::get('/{revisi}/file-hasil', [ClientRevisiController::class, 'getFileHasil'])->name('file-hasil');
         Route::get('/{revisi}/download-hasil/{index}', [ClientRevisiController::class, 'downloadFileHasil'])->name('download-hasil');
+        
+        // ✅ Routes untuk tindakan revisi
+        Route::post('/{revisi}/approve', [ClientRevisiController::class, 'approve'])->name('approve'); // ✅ TAMBAH INI
+        Route::post('/{revisi}/reject', [ClientRevisiController::class, 'reject'])->name('reject'); // ✅ TAMBAH INI
+        Route::post('/{revisi}/request-changes', [ClientRevisiController::class, 'requestChanges'])->name('request-changes'); // ✅ TAMBAH INI
     });
 
     // Notification Routes
     Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [ClientNotificationController::class, 'index'])->name('index'); // ✅ TAMBAH INI
         Route::get('/badge-count', [ClientNotificationController::class, 'getBadgeCount'])->name('badge-count');
         Route::post('/mark-as-read', [ClientNotificationController::class, 'markAsRead'])->name('mark-as-read');
+        Route::post('/mark-all-read', [ClientNotificationController::class, 'markAllAsRead'])->name('mark-all-read'); // ✅ TAMBAH INI
         Route::get('/payment-status/{invoice}', [ClientNotificationController::class, 'checkPaymentStatus'])->name('payment-status');
+        Route::delete('/{notification}', [ClientNotificationController::class, 'destroy'])->name('destroy'); // ✅ TAMBAH INI
     });
 
     // Profil Client
     Route::get('profil', [ClientProfilController::class, 'index'])->name('profil');
     Route::put('profil', [ClientProfilController::class, 'update'])->name('profil.update');
     Route::put('profil/change-password', [ClientProfilController::class, 'changePassword'])->name('profil.change-password');
+    
+    // Upload Profile Picture
+    Route::post('profil/upload-photo', [ClientProfilController::class, 'uploadPhoto'])->name('profil.upload-photo'); // ✅ TAMBAH INI
+});
+
+// ===== PUBLIC ROUTES =====
+Route::get('/privacy-policy', function () {
+    return view('pages.privacy-policy');
+})->name('privacy.policy');
+
+Route::get('/terms-conditions', function () {
+    return view('pages.terms-conditions');
+})->name('terms.conditions');
+
+Route::get('/contact', function () {
+    return view('pages.contact');
+})->name('contact');
+
+// ===== CATCH-ALL ROUTE (Fallback) =====
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
 });

@@ -36,10 +36,39 @@
 
     .card {
         transition: box-shadow 0.3s ease;
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        border: 1px solid #e5e7eb;
     }
 
     .btn-primary, .btn-secondary, .btn-success {
         transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
     }
 
     .btn-primary:hover, .btn-secondary:hover, .btn-success:hover {
@@ -64,6 +93,36 @@
     .link-item:hover {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-info {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
     }
 </style>
 
@@ -146,7 +205,7 @@
                 <div class="flex-1">
                     <h3 class="font-semibold {{ $revisi->status == 'Selesai' ? 'text-gray-900' : 'text-gray-400' }}">Revisi Selesai</h3>
                     <p class="text-sm text-gray-600">
-                        {{ $revisi->status == 'Selesai' ? $revisi->tanggal_selesai->format('d M Y H:i') : 'Menunggu...' }}
+                        {{ $revisi->status == 'Selesai' ? ($revisi->tanggal_selesai ? $revisi->tanggal_selesai->format('d M Y H:i') : 'Baru saja') : 'Menunggu...' }}
                     </p>
                     @if($revisi->status == 'Selesai')
                     <span class="inline-flex items-center gap-1 mt-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">
@@ -215,25 +274,25 @@
     </div>
 </div>
 
-<!-- Catatan Admin (jika ada) -->
-@if($revisi->status == 'Selesai' && $revisi->catatan_admin)
-<div class="card mb-6 animate-slide delay-300 bg-green-50 border-l-4 border-green-500">
+<!-- ✅ CATATAN UNTUK CLIENT DARI ADMIN (jika ada) -->
+@if($revisi->status == 'Selesai' && $revisi->catatan_hasil)
+<div class="card mb-6 animate-slide delay-300 bg-blue-50 border-l-4 border-blue-500">
     <div class="flex items-start gap-3">
-        <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        <svg class="w-6 h-6 text-blue-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
         </svg>
         <div class="flex-1">
-            <h2 class="text-lg font-bold text-green-800 mb-2">Catatan dari Admin</h2>
+            <h2 class="text-lg font-bold text-blue-800 mb-2">Catatan dari Tim Kami</h2>
             <div class="bg-white p-4 rounded-lg">
-                <p class="text-gray-700 whitespace-pre-line">{{ $revisi->catatan_admin }}</p>
+                <p class="text-gray-700 whitespace-pre-line">{{ $revisi->catatan_hasil }}</p>
             </div>
         </div>
     </div>
 </div>
 @endif
 
-<!-- Link Hasil Revisi dari Admin -->
-@if($revisi->status == 'Selesai' && !empty($revisi->link_hasil))
+<!-- ✅ LINK HASIL REVISI - BISA DIKLIK -->
+@if($revisi->status == 'Selesai' && $revisi->preview_link)
 <div class="card mb-6 animate-slide delay-300 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200">
     <div class="flex items-center gap-3 mb-4">
         <div class="bg-blue-500 rounded-full p-3">
@@ -243,62 +302,36 @@
         </div>
         <div>
             <h2 class="text-xl font-bold text-gray-800">Link Hasil Revisi</h2>
-            <p class="text-sm text-gray-600">Link untuk mengakses hasil revisi dari tim kami</p>
+            <p class="text-sm text-gray-600">Klik link di bawah untuk melihat hasil revisi dari tim kami</p>
         </div>
     </div>
     
-    <div class="space-y-4">
-        @if(is_array($revisi->link_hasil))
-            @foreach($revisi->link_hasil as $index => $link)
-            <div class="link-item bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3 flex-1 min-w-0">
-                        <svg class="w-8 h-8 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                        </svg>
-                        <div class="flex-1 min-w-0">
-                            <p class="font-medium text-gray-900 text-sm truncate">
-                                {{ $link['title'] ?? 'Link Hasil Revisi ' . ($index + 1) }}
-                            </p>
-                            <p class="text-xs text-gray-500 truncate">{{ $link['url'] }}</p>
-                            @if(isset($link['description']))
-                            <p class="text-sm text-gray-600 mt-1">{{ $link['description'] }}</p>
-                            @endif
-                        </div>
-                    </div>
-                    <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" 
-                       class="text-white bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg transition flex items-center gap-2 whitespace-nowrap">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                        </svg>
-                        Buka Link
+    <div class="link-item bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <svg class="w-8 h-8 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                </svg>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-900 text-sm">Link Hasil Revisi</p>
+                    <a href="{{ $revisi->preview_link }}" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="text-blue-600 hover:text-blue-700 text-xs truncate block underline hover:no-underline">
+                        {{ $revisi->preview_link }}
                     </a>
                 </div>
             </div>
-            @endforeach
-        @else
-            <!-- Fallback untuk link single (string) -->
-            <div class="link-item bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3 flex-1 min-w-0">
-                        <svg class="w-8 h-8 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                        </svg>
-                        <div class="flex-1 min-w-0">
-                            <p class="font-medium text-gray-900 text-sm">Link Hasil Revisi</p>
-                            <p class="text-xs text-gray-500 truncate">{{ $revisi->link_hasil }}</p>
-                        </div>
-                    </div>
-                    <a href="{{ $revisi->link_hasil }}" target="_blank" rel="noopener noreferrer" 
-                       class="text-white bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg transition flex items-center gap-2 whitespace-nowrap">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                        </svg>
-                        Buka Link
-                    </a>
-                </div>
-            </div>
-        @endif
+            <a href="{{ $revisi->preview_link }}" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="text-white bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg transition flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Buka Link
+            </a>
+        </div>
     </div>
 
     <!-- Safety Warning -->
@@ -360,7 +393,7 @@
 </div>
 @endif
 
-<!-- File Hasil dari Admin -->
+<!-- ✅ FILE HASIL DARI ADMIN -->
 @if($revisi->status == 'Selesai' && $revisi->hasFileHasil())
 <div class="card mb-6 animate-slide delay-300 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200">
     <div class="flex items-center gap-3 mb-4">
@@ -453,11 +486,13 @@
             <h4 class="font-semibold text-green-800 mb-1">Revisi Selesai!</h4>
             <p class="text-sm text-green-700">
                 Revisi Anda telah selesai dikerjakan. 
-                @if(!empty($revisi->link_hasil))
-                Silakan akses link hasil revisi di atas atau download file yang tersedia.
-                @elseif($revisi->hasFileHasil())
-                Silakan download file hasil revisi di atas.
+                @if(!empty($revisi->preview_link))
+                Silakan akses link hasil revisi di atas
                 @endif
+                @if($revisi->hasFileHasil())
+                atau download file yang tersedia
+                @endif
+                .
             </p>
             <a href="{{ route('client.pesanan.show', $revisi->pesanan) }}" class="inline-flex items-center gap-2 text-green-600 hover:text-green-700 mt-3 font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -501,6 +536,16 @@
                 }, {{ $index * 500 }}); // Delay each download by 500ms
             @endforeach
         @endif
+    }
+
+    // Fungsi untuk copy link (jika diperlukan)
+    function copyLink(link) {
+        navigator.clipboard.writeText(link).then(function() {
+            alert('Link berhasil disalin ke clipboard!');
+        }).catch(function(err) {
+            console.error('Could not copy text: ', err);
+            alert('Gagal menyalin link');
+        });
     }
 </script>
 @endsection

@@ -220,6 +220,83 @@ class RevisiController extends Controller
     }
 
     /**
+     * ✅ TAMBAHAN: Download file hasil revisi
+     */
+    public function downloadHasil(Revisi $revisi, $index)
+    {
+        // Cek apakah revisi milik user
+        if (!$this->isPesananOwnedByUser($revisi->pesanan)) {
+            abort(403, 'Anda tidak memiliki akses ke file ini');
+        }
+
+        if (empty($revisi->file_hasil) || !isset($revisi->file_hasil[$index])) {
+            abort(404, 'File hasil tidak ditemukan');
+        }
+
+        $filePath = $revisi->file_hasil[$index];
+        
+        if (!Storage::disk('public')->exists($filePath)) {
+            abort(404, 'File tidak ditemukan di storage');
+        }
+
+        // Get original filename if available
+        $filename = basename($filePath);
+        if (!empty($revisi->file_hasil_metadata) && isset($revisi->file_hasil_metadata[$index]['original_name'])) {
+            $filename = $revisi->file_hasil_metadata[$index]['original_name'];
+        }
+
+        return Storage::disk('public')->download($filePath, $filename);
+    }
+
+    /**
+     * ✅ TAMBAHAN: Fetch file hasil untuk modal
+     */
+    public function getFileHasil(Revisi $revisi)
+    {
+        // Cek apakah revisi milik user
+        if (!$this->isPesananOwnedByUser($revisi->pesanan)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        if (!$revisi->hasFileHasil()) {
+            return response()->json(['success' => false, 'message' => 'Tidak ada file hasil'], 404);
+        }
+
+        $files = [];
+        foreach ($revisi->file_hasil as $index => $file) {
+            $filename = basename($file);
+            $extension = pathinfo($file, PATHINFO_EXTENSION);
+            $metadata = $revisi->file_hasil_metadata[$index] ?? null;
+
+            $files[] = [
+                'name' => $metadata['original_name'] ?? $filename,
+                'extension' => $extension,
+                'size' => $metadata ? $this->formatBytes($metadata['size']) : 'Unknown',
+                'index' => $index
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'files' => $files
+        ]);
+    }
+
+    /**
+     * Helper method untuk format bytes
+     */
+    private function formatBytes($bytes, $precision = 2)
+    {
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $bytes = max($bytes, 0);
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow = min($pow, count($units) - 1);
+        $bytes /= pow(1024, $pow);
+        
+        return round($bytes, $precision) . ' ' . $units[$pow];
+    }
+
+    /**
      * Helper method untuk deteksi kolom user yang digunakan
      */
     private function getUserColumn(): string

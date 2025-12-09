@@ -8,12 +8,12 @@ use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class RevisiController extends Controller
 {
     public function index(Request $request)
     {
-        // ✅ PERBAIKAN: Ganti 'pesanan.user' menjadi 'pesanan.client'
         $query = Revisi::with(['pesanan.client', 'pesanan.layanan'])
             ->orderBy('created_at', 'desc');
 
@@ -27,12 +27,12 @@ class RevisiController extends Controller
             $search = $request->search;
             $query->whereHas('pesanan', function($q) use ($search) {
                 $q->where('kode_pesanan', 'like', "%{$search}%")
-                  // ✅ PERBAIKAN: Ganti 'user' menjadi 'client'
                   ->orWhereHas('client', function($q2) use ($search) {
                       $q2->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
                   });
-            })->orWhere('catatan_revisi', 'like', "%{$search}%");
+            })->orWhere('catatan_revisi', 'like', "%{$search}%")
+              ->orWhere('catatan_admin', 'like', "%{$search}%");
         }
 
         $revisi = $query->paginate(10);
@@ -42,7 +42,6 @@ class RevisiController extends Controller
 
     public function show(Revisi $revisi)
     {
-        // ✅ PERBAIKAN: Ganti 'pesanan.user' menjadi 'pesanan.client'
         $revisi->load(['pesanan.client', 'pesanan.layanan', 'pesanan.paket']);
         
         return view('admin.revisi.show', compact('revisi'));
@@ -52,21 +51,30 @@ class RevisiController extends Controller
     {
         $request->validate([
             'status' => 'required|in:Diminta,Sedang Dikerjakan,Selesai',
-            'catatan_admin' => 'nullable|string'
+            'catatan_admin' => 'nullable|string',
+            'tanggal_selesai' => 'nullable|date'
         ]);
 
-        // ✅ TAMBAHAN: Validasi jika status diubah ke Selesai harus ada link preview
-        if ($request->status === 'Selesai' && empty($revisi->catatan_admin)) {
+        // Validasi jika status diubah ke Selesai harus ada link preview
+        if ($request->status === 'Selesai' && !$revisi->hasLinkPreview()) {
             return redirect()->back()
                 ->with('error', 'Tidak dapat mengubah status ke Selesai. Silakan upload link preview terlebih dahulu.');
         }
 
         DB::beginTransaction();
         try {
-            $revisi->update([
+            $updateData = [
                 'status' => $request->status,
-                'tanggal_selesai' => $request->status === 'Selesai' ? now() : null,
-            ]);
+                'catatan_admin' => $request->catatan_admin,
+            ];
+
+            if ($request->status === 'Selesai') {
+                $updateData['tanggal_selesai'] = $request->tanggal_selesai ?: now();
+            } else {
+                $updateData['tanggal_selesai'] = null;
+            }
+
+            $revisi->update($updateData);
 
             // Update status pesanan jika revisi selesai
             if ($request->status === 'Selesai') {
@@ -84,13 +92,7 @@ class RevisiController extends Controller
         }
     }
 
-    /**
-     * ✅ TAMBAHAN: Upload link preview hasil revisi
-     */
-    /**
- * ✅ PERBAIKAN FINAL: Upload link preview hasil revisi
- */
-public function uploadLink(Request $request, Revisi $revisi)
+    public function uploadLink(Request $request, Revisi $revisi)
 {
     $validated = $request->validate([
         'link_preview' => 'required|url',
@@ -100,8 +102,7 @@ public function uploadLink(Request $request, Revisi $revisi)
     try {
         $updateData = [
             'preview_link' => $validated['link_preview'],
-            'is_preview_active' => true,
-            'preview_expired_at' => now()->addDays(7), // 7 hari kedepan
+            'catatan_admin' => $validated['link_preview'], // Untuk kompatibilitas
         ];
 
         if (!empty($validated['catatan_hasil'])) {
@@ -131,6 +132,41 @@ public function uploadLink(Request $request, Revisi $revisi)
         }
 
         return Storage::disk('public')->download($filePath);
+    }
+
+    public function togglePreviewStatus(Revisi $revisi)
+    {
+        try {
+            $revisi->update([
+                'is_preview_active' => !$revisi->is_preview_active
+            ]);
+
+            $status = $revisi->is_preview_active ? 'diaktifkan' : 'dinonaktifkan';
+            return redirect()->back()
+                ->with('success', "Link preview berhasil $status.");
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Gagal mengubah status link preview: ' . $e->getMessage());
+        }
+    }
+
+    public function extendPreviewLink(Request $request, Revisi $revisi)
+    {
+        $request->validate([
+            'days' => 'required|integer|min:1|max:30'
+        ]);
+
+        try {
+            $revisi->update([
+                'preview_expired_at' => now()->addDays($request->days)
+            ]);
+
+            return redirect()->back()
+                ->with('success', "Masa aktif link preview diperpanjang {$request->days} hari.");
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Gagal memperpanjang masa aktif: ' . $e->getMessage());
+        }
     }
 
     public function destroy(Revisi $revisi)
