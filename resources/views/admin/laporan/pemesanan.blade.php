@@ -304,6 +304,197 @@
                 document.body.classList.remove('page-load');
             }, 1000);
         }
+
+        // Tambahkan CSS untuk search input
+        const style = document.createElement('style');
+        style.textContent = `
+            .search-input {
+                transition: all 0.3s ease;
+            }
+            .search-input:focus {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+            }
+            #searchInfo {
+                margin-top: 1rem;
+                font-size: 0.875rem;
+                color: #6b7280;
+            }
+            #noResults {
+                display: none;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add search input after the filter card
+        const filterCard = document.querySelector('.card.mb-6.animate-slide');
+        const searchDiv = document.createElement('div');
+        searchDiv.className = 'card mb-6 animate-slide delay-100';
+        searchDiv.innerHTML = `
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input type="text" 
+                               id="searchInput"
+                               class="search-input w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"
+                               placeholder="Cari pesanan berdasarkan kode, client, atau layanan...">
+                    </div>
+                </div>
+
+                <div class="md:w-48">
+                    <select id="totalFilter" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                        <option value="">Semua Total</option>
+                        <option value="0-500k">Rp 0 - 500K</option>
+                        <option value="500k-1juta">Rp 500K - 1JT</option>
+                        <option value="1juta+">Rp 1JT+</option>
+                    </select>
+                </div>
+
+                <button id="resetSearch" 
+                        class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Reset
+                </button>
+            </div>
+
+            <div id="searchInfo" class="mt-4 text-sm text-gray-600 hidden">
+                Menampilkan <span id="resultCount" class="font-semibold text-primary-600"></span> pesanan
+            </div>
+        `;
+        
+        // Insert search after filter card
+        filterCard.parentNode.insertBefore(searchDiv, filterCard.nextSibling);
+
+        // Get table rows
+        const table = document.querySelector('table');
+        const tbody = table.querySelector('tbody');
+        const pesananRows = tbody.querySelectorAll('tr');
+        const emptyRow = tbody.querySelector('td[colspan="6"]') ? tbody.querySelector('td[colspan="6"]').parentElement : null;
+        
+        // Add data attributes to rows
+        pesananRows.forEach((row, index) => {
+            if (row.cells.length === 6) { // Make sure it's a data row
+                const kode = row.cells[0].querySelector('.font-semibold')?.textContent || '';
+                const client = row.cells[1].textContent || '';
+                const layanan = row.cells[2].querySelector('.badge-info')?.textContent || '';
+                const totalText = row.cells[3].querySelector('.font-semibold')?.textContent || '';
+                const total = extractNumber(totalText);
+                const status = row.cells[4].querySelector('.badge-success, .badge-info')?.textContent || '';
+                const tanggal = row.cells[5].textContent || '';
+                
+                row.classList.add('pesanan-row');
+                row.dataset.kode = kode.toLowerCase();
+                row.dataset.client = client.toLowerCase();
+                row.dataset.layanan = layanan.toLowerCase();
+                row.dataset.total = total;
+                row.dataset.status = status.toLowerCase();
+                row.dataset.tanggal = tanggal.toLowerCase();
+            }
+        });
+
+        // Helper function to extract number from total text
+        function extractNumber(text) {
+            const match = text.match(/\d+/g);
+            return match ? parseInt(match.join('')) : 0;
+        }
+
+        // Create no results element
+        const noResults = document.createElement('tr');
+        noResults.id = 'noResults';
+        noResults.innerHTML = `
+            <td colspan="6" class="px-6 py-12 text-center">
+                <div class="flex flex-col items-center justify-center gap-4">
+                    <div class="bg-gray-100 rounded-full p-6">
+                        <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 font-medium">Tidak ada pesanan ditemukan</p>
+                        <p class="text-gray-400 text-sm mt-1">Coba ubah kata kunci pencarian atau filter</p>
+                    </div>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(noResults);
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const totalFilter = document.getElementById('totalFilter');
+        const resetButton = document.getElementById('resetSearch');
+        const searchInfo = document.getElementById('searchInfo');
+        const resultCount = document.getElementById('resultCount');
+
+        function filterPesanan() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const totalValue = totalFilter.value;
+            let visibleCount = 0;
+
+            pesananRows.forEach(row => {
+                if (row.classList.contains('pesanan-row')) {
+                    const kode = row.dataset.kode;
+                    const client = row.dataset.client;
+                    const layanan = row.dataset.layanan;
+                    const total = parseInt(row.dataset.total);
+                    const status = row.dataset.status;
+                    const tanggal = row.dataset.tanggal;
+
+                    const matchSearch = kode.includes(searchTerm) || 
+                                      client.includes(searchTerm) || 
+                                      layanan.includes(searchTerm) ||
+                                      status.includes(searchTerm) ||
+                                      tanggal.includes(searchTerm);
+
+                    const matchTotal = totalValue === '' || checkTotalRange(total, totalValue);
+
+                    if (matchSearch && matchTotal) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+
+            if (searchTerm || totalValue) {
+                searchInfo.classList.remove('hidden');
+                resultCount.textContent = visibleCount;
+            } else {
+                searchInfo.classList.add('hidden');
+            }
+
+            if (visibleCount === 0 && pesananRows.length > 0) {
+                noResults.classList.remove('hidden');
+                if (emptyRow) emptyRow.style.display = 'none';
+            } else {
+                noResults.classList.add('hidden');
+                if (emptyRow) emptyRow.style.display = '';
+            }
+        }
+
+        function checkTotalRange(total, range) {
+            if (range === '0-500k') return total <= 500000;
+            if (range === '500k-1juta') return total > 500000 && total <= 1000000;
+            if (range === '1juta+') return total > 1000000;
+            return true;
+        }
+
+        searchInput.addEventListener('input', filterPesanan);
+        totalFilter.addEventListener('change', filterPesanan);
+        
+        resetButton.addEventListener('click', () => {
+            searchInput.value = '';
+            totalFilter.value = '';
+            filterPesanan();
+        });
     });
 
     window.addEventListener('beforeunload', function(e) {

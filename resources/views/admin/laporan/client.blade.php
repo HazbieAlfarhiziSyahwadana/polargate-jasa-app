@@ -58,6 +58,15 @@
     table tbody tr:hover {
         background-color: #f9fafb;
     }
+
+    .search-input {
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    }
 </style>
 
 <div class="animate-fade">
@@ -131,8 +140,59 @@
         </div>
     </div>
 
+    <!-- Search and Filter Section -->
+    <div class="card mb-6 animate-slide delay-100">
+        <div class="flex flex-col md:flex-row gap-4">
+            <div class="flex-1">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <input type="text" 
+                           id="searchInput"
+                           class="search-input w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition"
+                           placeholder="Cari client berdasarkan nama atau email...">
+                </div>
+            </div>
+
+            <div class="md:w-48">
+                <select id="pesananFilter" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                    <option value="">Semua Pesanan</option>
+                    <option value="1-5">1-5 pesanan</option>
+                    <option value="6-10">6-10 pesanan</option>
+                    <option value="10+">10+ pesanan</option>
+                </select>
+            </div>
+
+            <div class="md:w-48">
+                <select id="bulanFilter" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
+                    <option value="">Bulan Bergabung</option>
+                    @for($i = 1; $i <= 12; $i++)
+                    <option value="{{ $i }}">{{ date('F', mktime(0, 0, 0, $i, 1)) }}</option>
+                    @endfor
+                </select>
+            </div>
+
+            <button id="resetFilter" 
+                    class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Reset
+            </button>
+        </div>
+
+        <div id="searchInfo" class="mt-4 text-sm text-gray-600 hidden">
+            Menampilkan <span id="resultCount" class="font-semibold text-primary-600"></span> client
+        </div>
+    </div>
+
     <!-- Table Card -->
-    <div class="card overflow-hidden animate-slide delay-100">
+    <div class="card overflow-hidden animate-slide delay-200">
         <h2 class="text-xl font-bold text-gray-800 mb-4">Daftar Client</h2>
 
         <div class="overflow-x-auto">
@@ -146,9 +206,13 @@
                         <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Bergabung</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
+                <tbody class="bg-white divide-y divide-gray-200" id="clientTableBody">
                     @forelse($clients as $client)
-                    <tr>
+                    <tr class="client-row"
+                        data-nama="{{ strtolower($client->name) }}"
+                        data-email="{{ strtolower($client->email) }}"
+                        data-pesanan="{{ $client->pesanan->count() }}"
+                        data-bulan="{{ $client->created_at->format('n') }}">
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-2 flex-shrink-0">
@@ -174,7 +238,7 @@
                         <td class="px-6 py-4 text-sm text-gray-600">{{ $client->created_at->format('d M Y') }}</td>
                     </tr>
                     @empty
-                    <tr>
+                    <tr id="emptyRow">
                         <td colspan="5" class="px-6 py-12 text-center">
                             <div class="flex flex-col items-center justify-center gap-4">
                                 <div class="bg-gray-100 rounded-full p-6">
@@ -193,6 +257,20 @@
                 </tbody>
             </table>
         </div>
+
+        <div id="noResults" class="hidden px-6 py-12 text-center">
+            <div class="flex flex-col items-center justify-center gap-4">
+                <div class="bg-gray-100 rounded-full p-6">
+                    <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-gray-500 font-medium">Tidak ada client ditemukan</p>
+                    <p class="text-gray-400 text-sm mt-1">Coba ubah kata kunci pencarian atau filter</p>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -208,6 +286,74 @@
                 document.body.classList.remove('page-load');
             }, 1000);
         }
+
+        // Search and Filter
+        const searchInput = document.getElementById('searchInput');
+        const pesananFilter = document.getElementById('pesananFilter');
+        const bulanFilter = document.getElementById('bulanFilter');
+        const resetButton = document.getElementById('resetFilter');
+        const clientRows = document.querySelectorAll('.client-row');
+        const searchInfo = document.getElementById('searchInfo');
+        const resultCount = document.getElementById('resultCount');
+        const noResults = document.getElementById('noResults');
+        const emptyRow = document.getElementById('emptyRow');
+
+        function filterClient() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const pesananValue = pesananFilter.value;
+            const bulanValue = bulanFilter.value;
+            let visibleCount = 0;
+
+            clientRows.forEach(row => {
+                const nama = row.dataset.nama;
+                const email = row.dataset.email;
+                const pesanan = parseInt(row.dataset.pesanan);
+                const bulan = row.dataset.bulan;
+
+                const matchSearch = nama.includes(searchTerm) || email.includes(searchTerm);
+                const matchPesanan = pesananValue === '' || checkPesananRange(pesanan, pesananValue);
+                const matchBulan = bulanValue === '' || bulan === bulanValue;
+
+                if (matchSearch && matchPesanan && matchBulan) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (searchTerm || pesananValue || bulanValue) {
+                searchInfo.classList.remove('hidden');
+                resultCount.textContent = visibleCount;
+            } else {
+                searchInfo.classList.add('hidden');
+            }
+
+            if (visibleCount === 0 && clientRows.length > 0) {
+                noResults.classList.remove('hidden');
+                if (emptyRow) emptyRow.style.display = 'none';
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+
+        function checkPesananRange(pesanan, range) {
+            if (range === '1-5') return pesanan >= 1 && pesanan <= 5;
+            if (range === '6-10') return pesanan >= 6 && pesanan <= 10;
+            if (range === '10+') return pesanan > 10;
+            return true;
+        }
+
+        searchInput.addEventListener('input', filterClient);
+        pesananFilter.addEventListener('change', filterClient);
+        bulanFilter.addEventListener('change', filterClient);
+        
+        resetButton.addEventListener('click', () => {
+            searchInput.value = '';
+            pesananFilter.value = '';
+            bulanFilter.value = '';
+            filterClient();
+        });
     });
 
     window.addEventListener('beforeunload', function(e) {
