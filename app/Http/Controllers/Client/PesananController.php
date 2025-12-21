@@ -109,7 +109,7 @@ class PesananController extends Controller
                 'tipe' => 'DP',
                 'jumlah' => $jumlahDP,
                 'status' => 'Belum Dibayar',
-                'tanggal_jatuh_tempo' => now()->addDays(3),
+                'tanggal_jatuh_tempo' => now()->addHour(),
             ]);
 
             DB::commit();
@@ -168,7 +168,7 @@ class PesananController extends Controller
                 'tipe' => 'Pelunasan',
                 'jumlah' => $jumlahPelunasan,
                 'status' => 'Belum Dibayar',
-                'tanggal_jatuh_tempo' => now()->addDays(3),
+                'tanggal_jatuh_tempo' => now()->addHour(),
             ]);
         }
 

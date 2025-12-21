@@ -63,9 +63,19 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-600">Jatuh Tempo:</span>
-                    <span class="font-semibold {{ \Carbon\Carbon::parse($invoice->jatuh_tempo)->isPast() ? 'text-red-600' : 'text-gray-900' }}">
-                        {{ \Carbon\Carbon::parse($invoice->jatuh_tempo)->format('d M Y') }}
-                    </span>
+                    <div class="text-right">
+                        <p class="font-semibold {{ optional($invoice->tanggal_jatuh_tempo)->isPast() ? 'text-red-600' : 'text-gray-900' }}">
+                            {{ $invoice->tanggal_jatuh_tempo ? $invoice->tanggal_jatuh_tempo->format('d M Y H:i') : '-' }} WIB
+                        </p>
+                        @if($invoice->tipe === 'DP' && $invoice->status !== 'Lunas' && $invoice->tanggal_jatuh_tempo)
+                        <p class="text-xs font-semibold text-red-600 mt-1">
+                            Sisa waktu: <span class="deadline-countdown" data-deadline="{{ $invoice->tanggal_jatuh_tempo->toIso8601String() }}">--:--</span>
+                        </p>
+                        <p class="text-[11px] text-gray-500 mt-1">
+                            DP wajib dibayar dalam 1 jam setelah pesanan dibuat. Lewat waktu ini pesanan akan dibatalkan otomatis.
+                        </p>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

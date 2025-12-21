@@ -79,7 +79,7 @@ class RevisiController extends Controller
             // Update status pesanan jika revisi selesai
             if ($request->status === 'Selesai') {
                 $revisi->pesanan->update([
-                    'status' => 'Menunggu Pelunasan'
+                    'status' => Pesanan::STATUS_MENUNGGU_PELUNASAN
                 ]);
             }
 

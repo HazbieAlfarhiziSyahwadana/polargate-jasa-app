@@ -10,6 +10,7 @@ use App\Models\Revisi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class PesananController extends Controller
 {
@@ -70,7 +71,8 @@ class PesananController extends Controller
 
             // 📋 Menunggu proses
             $menungguProses = Pesanan::whereIn('status', [
-                'Menunggu Pembayaran DP',
+                Pesanan::STATUS_MENUNGGU_DP,
+                Pesanan::STATUS_DP_PENDING,
             ])->count();
 
             // 💰 Invoice yang butuh verifikasi (statusnya 'Menunggu Verifikasi')
@@ -118,7 +120,7 @@ class PesananController extends Controller
     public function updateStatus(Request $request, Pesanan $pesanan)
     {
         $request->validate([
-            'status' => 'required|string|in:Menunggu Pembayaran DP,Sedang Diproses,Preview Siap,Menunggu Pelunasan,Selesai,Dibatalkan',
+            'status' => ['required', 'string', Rule::in(Pesanan::clientStatuses())],
             'catatan_admin' => 'nullable|string|max:1000',
         ]);
 
@@ -168,7 +170,7 @@ class PesananController extends Controller
                 'preview_link' => $request->preview_link,
                 'preview_expired_at' => $expiredAt,
                 'is_preview_active' => true, // ← PENTING: Set ke true
-                'status' => 'Preview Siap',
+                'status' => Pesanan::STATUS_PREVIEW_SIAP,
             ]);
 
             Log::info('Preview link uploaded', [
@@ -227,8 +229,8 @@ class PesananController extends Controller
                 ->first();
 
             $status = ($invoicePelunasan && $invoicePelunasan->status === 'Lunas') 
-                ? 'Selesai' 
-                : 'Menunggu Pelunasan';
+                ? Pesanan::STATUS_SELESAI 
+                : Pesanan::STATUS_MENUNGGU_PELUNASAN;
 
             $pesanan->update([
                 'file_final' => $filePaths,
@@ -267,7 +269,7 @@ class PesananController extends Controller
                 'preview_link' => null,
                 'preview_expired_at' => null,
                 'is_preview_active' => false,
-                'status' => 'Sedang Diproses',
+                'status' => Pesanan::STATUS_DIPROSES,
             ]);
 
             Log::info('Preview link deleted', [
@@ -357,7 +359,7 @@ class PesananController extends Controller
 
             $pesanan->update([
                 'file_final' => null,
-                'status' => 'Sedang Diproses',
+                'status' => Pesanan::STATUS_DIPROSES,
             ]);
 
             Log::info('Final files deleted', [

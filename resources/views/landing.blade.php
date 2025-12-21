@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="PT Polargate Indonesia Kreasi - Solusi Multimedia dan IT Services Terpercaya">
     <title>PT Polargate Indonesia Kreasi - Multimedia & IT Services</title>
-    
+
     <link rel="icon" type="image/png" href="{{ asset('logo/favicon.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-    
+
     <style>
         :root {
             --primary: #1e40af;
@@ -21,7 +21,7 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        
+
         body {
             font-family: 'Inter', 'Segoe UI', sans-serif;
             overflow-x: hidden;
@@ -573,16 +573,11 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNav">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('landing') }}">
-                @if(file_exists(public_path('storage/logo/polargate_logo_white-01.png')))
-                    <img src="{{ asset('storage/logo/polargate_logo_white-01.png') }}" 
-                        alt="PT Polargate Indonesia Kreasi" 
-                        height="55">
-                @else
-                    <img src="{{ asset('logo/polargate_logo_white-01.png') }}" 
-                        alt="PT Polargate Indonesia Kreasi" 
-                        height="55">
-                @endif
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('landing') }}">
+                <img src="{{ asset('images/logo/polargate-logo.png') }}"
+                     alt="Polargate Jasa"
+                     height="52"
+                     class="shadow-sm rounded-3">
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">

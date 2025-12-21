@@ -18,17 +18,20 @@ class DashboardController extends Controller
             'total_pesanan' => Pesanan::where('client_id', $clientId)->count(),
             'pesanan_aktif' => Pesanan::where('client_id', $clientId)
                 ->whereIn('status', [
-                    'Menunggu Pembayaran DP',
-                    'DP Dibayar - Menunggu Verifikasi',
-                    'Sedang Diproses',
-                    'Preview Siap',
-                    'Revisi Diminta',
-                    'Menunggu Pelunasan',
-                    'Pelunasan Dibayar - Menunggu Verifikasi'
+                    Pesanan::STATUS_MENUNGGU_DP,
+                    Pesanan::STATUS_DP_PENDING,
+                    Pesanan::STATUS_DIPROSES,
+                    Pesanan::STATUS_PREVIEW_SIAP,
+                    Pesanan::STATUS_REVISI_DIPROSES,
+                    Pesanan::STATUS_REVISI_PREVIEW_SIAP,
+                    Pesanan::STATUS_REVISI_SELESAI,
+                    Pesanan::STATUS_MENUNGGU_PELUNASAN,
+                    Pesanan::STATUS_PELUNASAN_PENDING,
+                    Pesanan::STATUS_MENUNGGU_FILE_FINAL,
                 ])
                 ->count(),
             'pesanan_selesai' => Pesanan::where('client_id', $clientId)
-                ->where('status', 'Selesai')
+                ->where('status', Pesanan::STATUS_SELESAI)
                 ->count(),
             'total_pembayaran' => Invoice::whereHas('pesanan', function($query) use ($clientId) {
                     $query->where('client_id', $clientId);
@@ -77,17 +80,20 @@ class DashboardController extends Controller
             'total_pesanan' => Pesanan::where('client_id', $clientId)->count(),
             'pesanan_aktif' => Pesanan::where('client_id', $clientId)
                 ->whereIn('status', [
-                    'Menunggu Pembayaran DP',
-                    'DP Dibayar - Menunggu Verifikasi',
-                    'Sedang Diproses',
-                    'Preview Siap',
-                    'Revisi Diminta',
-                    'Menunggu Pelunasan',
-                    'Pelunasan Dibayar - Menunggu Verifikasi'
+                    Pesanan::STATUS_MENUNGGU_DP,
+                    Pesanan::STATUS_DP_PENDING,
+                    Pesanan::STATUS_DIPROSES,
+                    Pesanan::STATUS_PREVIEW_SIAP,
+                    Pesanan::STATUS_REVISI_DIPROSES,
+                    Pesanan::STATUS_REVISI_PREVIEW_SIAP,
+                    Pesanan::STATUS_REVISI_SELESAI,
+                    Pesanan::STATUS_MENUNGGU_PELUNASAN,
+                    Pesanan::STATUS_PELUNASAN_PENDING,
+                    Pesanan::STATUS_MENUNGGU_FILE_FINAL,
                 ])
                 ->count(),
             'pesanan_selesai' => Pesanan::where('client_id', $clientId)
-                ->where('status', 'Selesai')
+                ->where('status', Pesanan::STATUS_SELESAI)
                 ->count(),
             'total_pembayaran' => Invoice::whereHas('pesanan', function($query) use ($clientId) {
                     $query->where('client_id', $clientId);

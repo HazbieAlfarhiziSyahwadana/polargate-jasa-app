@@ -640,6 +640,26 @@
                     Preview akan aktif setelah pembayaran DP Anda terverifikasi.
                 </p>
                 @if($dpInvoice && $dpInvoice->status !== 'Lunas')
+                @if($dpInvoice->tanggal_jatuh_tempo)
+                <div class="bg-white p-3 rounded-lg border border-yellow-200 mb-4 flex items-start gap-3">
+                    <div class="bg-yellow-100 rounded-full p-2 text-yellow-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800">
+                            Bayar DP maksimal 1 jam (sebelum {{ $dpInvoice->tanggal_jatuh_tempo->format('d M Y H:i') }} WIB)
+                        </p>
+                        <p class="text-xs text-gray-600">
+                            DP wajib dilunasi dalam 1 jam setelah pesanan dibuat. Setelah lewat batas waktu, pesanan akan dibatalkan otomatis.
+                        </p>
+                        <p class="text-xs font-semibold text-red-600 mt-1">
+                            Sisa waktu: <span class="deadline-countdown" data-deadline="{{ $dpInvoice->tanggal_jatuh_tempo->toIso8601String() }}">--:--</span>
+                        </p>
+                    </div>
+                </div>
+                @endif
                 <a href="{{ route('client.pembayaran.invoice', $dpInvoice) }}" class="btn-primary inline-flex items-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -766,6 +786,7 @@
                     $statusOrder = $pesanan->status_order;
                     $currentStatus = $pesanan->status;
                     $isDibatalkan = $currentStatus === \App\Models\Pesanan::STATUS_DIBATALKAN;
+                    $finalFilesReady = $pesanan->hasFiles('final');
                     
                     $allStatuses = [
                         ['order' => 1, 'name' => 'Pesanan Dibuat', 'const' => \App\Models\Pesanan::STATUS_PESANAN_DIBUAT],
@@ -813,6 +834,13 @@
                             $isCompleted = $statusOrder > $statusItem['order'];
                             $isCurrent = $currentStatus === $statusItem['const'];
                             $isPending = $statusOrder < $statusItem['order'];
+                            $finalStageCompleted = $statusItem['const'] === \App\Models\Pesanan::STATUS_SELESAI
+                                && ($finalFilesReady || $currentStatus === \App\Models\Pesanan::STATUS_SELESAI);
+                            
+                            if ($finalStageCompleted) {
+                                $isCompleted = true;
+                                $isCurrent = $currentStatus === \App\Models\Pesanan::STATUS_SELESAI;
+                            }
                             
                             if ($isCompleted) {
                                 $bgColor = 'bg-green-500';
@@ -845,7 +873,7 @@
                                 \App\Models\Pesanan::STATUS_REVISI_SELESAI => $isCurrent ? 'Semua revisi selesai' : ($isCompleted ? 'Revisi completed' : 'Menunggu revisi'),
                                 \App\Models\Pesanan::STATUS_MENUNGGU_PELUNASAN => $isCurrent ? 'Menunggu pelunasan' : ($isCompleted ? 'Sudah lunas' : 'Menunggu pelunasan'),
                                 \App\Models\Pesanan::STATUS_MENUNGGU_FILE_FINAL => $isCurrent ? 'Menunggu file final' : ($isCompleted ? 'File final siap' : 'Menunggu file'),
-                                \App\Models\Pesanan::STATUS_SELESAI => $isCurrent ? 'Pekerjaan selesai' : 'Menunggu selesai',
+                                \App\Models\Pesanan::STATUS_SELESAI => $finalStageCompleted ? 'Pekerjaan selesai' : 'Menunggu selesai',
                                 default => ''
                             };
                         @endphp

@@ -118,7 +118,10 @@
         </div>
         
         @php
-            $menungguProses = $pesanan->whereIn('status', ['Menunggu Konfirmasi', 'Menunggu Pembayaran DP', 'DP Dibayar - Menunggu Verifikasi'])->count();
+            $menungguProses = $pesanan->whereIn('status', [
+                \App\Models\Pesanan::STATUS_MENUNGGU_DP,
+                \App\Models\Pesanan::STATUS_DP_PENDING,
+            ])->count();
         @endphp
         
         <div class="card bg-gradient-to-br from-yellow-500 to-yellow-600 text-white stats-card animate-slide delay-100 cursor-pointer">
@@ -136,7 +139,11 @@
         </div>
         
         @php
-            $sedangDikerjakan = $pesanan->whereIn('status', ['Sedang Diproses', 'Preview Siap', 'Revisi Diminta'])->count();
+            $sedangDikerjakan = $pesanan->whereIn('status', [
+                \App\Models\Pesanan::STATUS_DIPROSES,
+                \App\Models\Pesanan::STATUS_PREVIEW_SIAP,
+                \App\Models\Pesanan::STATUS_REVISI_DIPROSES,
+            ])->count();
         @endphp
         
         <div class="card bg-gradient-to-br from-purple-500 to-purple-600 text-white stats-card animate-slide delay-200 cursor-pointer">
@@ -187,19 +194,21 @@
             </div>
 
             <div class="md:w-48">
+                @php
+                    $statusFilterOptions = array_unique(array_merge(
+                        \App\Models\Pesanan::clientStatuses(),
+                        [
+                            \App\Models\Pesanan::STATUS_DP_PENDING,
+                            \App\Models\Pesanan::STATUS_PELUNASAN_PENDING,
+                        ]
+                    ));
+                @endphp
                 <select id="statusFilter" 
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
                     <option value="">Semua Status</option>
-                    <option value="Menunggu Konfirmasi">Menunggu Konfirmasi</option>
-                    <option value="Menunggu Pembayaran DP">Menunggu Pembayaran DP</option>
-                    <option value="DP Dibayar - Menunggu Verifikasi">DP Dibayar - Menunggu Verifikasi</option>
-                    <option value="Sedang Diproses">Sedang Diproses</option>
-                    <option value="Preview Siap">Preview Siap</option>
-                    <option value="Revisi Diminta">Revisi Diminta</option>
-                    <option value="Menunggu Pelunasan">Menunggu Pelunasan</option>
-                    <option value="Pelunasan Dibayar - Menunggu Verifikasi">Pelunasan Dibayar - Menunggu Verifikasi</option>
-                    <option value="Selesai">Selesai</option>
-                    <option value="Dibatalkan">Dibatalkan</option>
+                    @foreach($statusFilterOptions as $statusOption)
+                        <option value="{{ $statusOption }}">{{ $statusOption }}</option>
+                    @endforeach
                 </select>
             </div>
 
@@ -285,7 +294,7 @@
                             @php
                                 $statusClass = 'badge-info';
                                 if(in_array($item->status, ['Selesai'])) $statusClass = 'badge-success';
-                                if(in_array($item->status, ['Menunggu Pembayaran DP', 'Menunggu Pelunasan', 'Menunggu Konfirmasi'])) $statusClass = 'badge-warning';
+                                if(in_array($item->status, ['Menunggu Pembayaran DP', 'Menunggu Pelunasan', 'Menunggu File Final'])) $statusClass = 'badge-warning';
                                 if(in_array($item->status, ['Dibatalkan'])) $statusClass = 'badge-danger';
                             @endphp
                             <span class="{{ $statusClass }}">

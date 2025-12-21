@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Pembayaran;
+use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -164,8 +165,8 @@ class PembayaranController extends Controller
         // Update status pesanan
         if ($invoice->pesanan) {
             $pesananStatus = $invoice->tipe === 'Pelunasan'
-                ? 'Pelunasan Dibayar - Menunggu Verifikasi'
-                : 'DP Dibayar - Menunggu Verifikasi';
+                ? Pesanan::STATUS_PELUNASAN_PENDING
+                : Pesanan::STATUS_DP_PENDING;
 
             $invoice->pesanan->update(['status' => $pesananStatus]);
         }

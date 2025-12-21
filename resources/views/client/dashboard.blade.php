@@ -223,7 +223,17 @@
                 <div class="flex-1">
                     <p class="font-semibold text-gray-800">{{ $invoice->nomor_invoice }}</p>
                     <p class="text-sm text-gray-600">{{ $invoice->pesanan->layanan->nama_layanan }}</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ $invoice->tipe }} - Jatuh tempo: {{ $invoice->tanggal_jatuh_tempo->format('d M Y') }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ $invoice->tipe }} - Jatuh tempo: {{ $invoice->tanggal_jatuh_tempo->format('d M Y H:i') }} WIB</p>
+                    @if($invoice->tipe === 'DP' && $invoice->status !== 'Lunas' && $invoice->tanggal_jatuh_tempo)
+                    <div class="mt-2 bg-white border border-yellow-200 rounded-lg p-3">
+                        <p class="text-xs text-gray-600">
+                            Bayar DP maksimal 1 jam (sebelum {{ $invoice->tanggal_jatuh_tempo->format('d M Y H:i') }} WIB).
+                        </p>
+                        <p class="text-xs font-semibold text-red-600 mt-1">
+                            Sisa waktu: <span class="deadline-countdown" data-deadline="{{ $invoice->tanggal_jatuh_tempo->toIso8601String() }}">--:--</span>
+                        </p>
+                    </div>
+                    @endif
                     <p class="text-lg font-bold text-gray-900 mt-2">Rp {{ number_format($invoice->jumlah, 0, ',', '.') }}</p>
                 </div>
                 <div class="text-right flex flex-col items-end gap-2">
@@ -309,6 +319,13 @@
         const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         const date = new Date(tanggal);
         return date.getDate() + ' ' + bulan[date.getMonth()] + ' ' + date.getFullYear();
+    }
+
+    function formatTanggalLengkap(tanggal) {
+        const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const date = new Date(tanggal);
+        const pad = (value) => value.toString().padStart(2, '0');
+        return `${pad(date.getDate())} ${bulan[date.getMonth()]} ${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
     }
 
     // Fungsi untuk update data dashboard
@@ -441,12 +458,25 @@
                 `;
             }
 
+            const dpCountdownBlock = (invoice.tipe === 'DP' && invoice.status !== 'Lunas' && invoice.tanggal_jatuh_tempo)
+                ? `
+                    <div class="mt-2 bg-white border border-yellow-200 rounded-lg p-3">
+                        <p class="text-xs text-gray-600">
+                            Bayar DP maksimal 1 jam (sebelum ${formatTanggalLengkap(invoice.tanggal_jatuh_tempo)} WIB).
+                        </p>
+                        <p class="text-xs font-semibold text-red-600 mt-1">
+                            Sisa waktu: <span class="deadline-countdown" data-deadline="${invoice.tanggal_jatuh_tempo}">--:--</span>
+                        </p>
+                    </div>
+                ` : '';
+
             html += `
                 <div class="flex items-center justify-between p-4 bg-yellow-50 border border-yellow-200 rounded-lg item-row">
                     <div class="flex-1">
                         <p class="font-semibold text-gray-800">${invoice.nomor_invoice}</p>
                         <p class="text-sm text-gray-600">${invoice.pesanan.layanan.nama_layanan}</p>
-                        <p class="text-xs text-gray-500 mt-1">${invoice.tipe} - Jatuh tempo: ${formatTanggal(invoice.tanggal_jatuh_tempo)}</p>
+                        <p class="text-xs text-gray-500 mt-1">${invoice.tipe} - Jatuh tempo: ${formatTanggalLengkap(invoice.tanggal_jatuh_tempo)} WIB</p>
+                        ${dpCountdownBlock}
                         <p class="text-lg font-bold text-gray-900 mt-2">${formatRupiah(invoice.jumlah)}</p>
                     </div>
                     <div class="text-right flex flex-col items-end gap-2">
@@ -457,6 +487,9 @@
         });
 
         container.innerHTML = html;
+        if (window.refreshCountdowns) {
+            window.refreshCountdowns();
+        }
     }
 
     // Setup realtime updates dengan polling
