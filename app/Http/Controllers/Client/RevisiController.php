@@ -162,7 +162,7 @@ class RevisiController extends Controller
 
             // Update status pesanan
             $pesanan->update([
-                'status' => 'Sedang Diproses'
+                'status' => Pesanan::STATUS_REVISI_DIPROSES
             ]);
 
             DB::commit();

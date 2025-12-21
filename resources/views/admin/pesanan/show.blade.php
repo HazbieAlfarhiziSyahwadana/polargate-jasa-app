@@ -140,7 +140,7 @@
                     @php
                         $statusClass = 'badge-info';
                         if(in_array($pesanan->status, ['Selesai'])) $statusClass = 'badge-success';
-                        if(in_array($pesanan->status, ['Menunggu Pembayaran DP', 'Menunggu Pelunasan'])) $statusClass = 'badge-warning';
+                        if(in_array($pesanan->status, ['Menunggu Pembayaran DP', 'Menunggu Pelunasan', 'Menunggu File Final'])) $statusClass = 'badge-warning';
                         if(in_array($pesanan->status, ['Dibatalkan'])) $statusClass = 'badge-danger';
                     @endphp
                     <span class="{{ $statusClass }}">{{ $pesanan->status }}</span>
@@ -158,17 +158,7 @@
                 <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Update Status Pesanan</label>
                 <div class="flex flex-col sm:flex-row gap-2">
                     @php
-                        $statusOptions = [
-                            'Menunggu Pembayaran DP',
-                            'DP Dibayar - Menunggu Verifikasi',
-                            'Sedang Diproses',
-                            'Preview Siap',
-                            'Revisi Diminta',
-                            'Menunggu Pelunasan',
-                            'Pelunasan Dibayar - Menunggu Verifikasi',
-                            'Selesai',
-                            'Dibatalkan',
-                        ];
+                        $statusOptions = \App\Models\Pesanan::clientStatuses();
                     @endphp
                     <select name="status" id="status" class="input-field flex-1">
                         @foreach($statusOptions as $statusOption)
@@ -282,7 +272,12 @@
         </div>
 
         <!-- Upload Preview -->
-        @if(in_array($pesanan->status, ['Sedang Diproses', 'Revisi Diminta', 'Preview Siap', 'Menunggu Pelunasan']))
+        @if(in_array($pesanan->status, [
+            \App\Models\Pesanan::STATUS_DIPROSES,
+            \App\Models\Pesanan::STATUS_REVISI_DIPROSES,
+            \App\Models\Pesanan::STATUS_PREVIEW_SIAP,
+            \App\Models\Pesanan::STATUS_MENUNGGU_PELUNASAN,
+        ]))
         <div class="card animate-slide delay-300">
             <h2 class="text-lg sm:text-xl font-bold text-gray-800 mb-4">
                 {{ $pesanan->preview_link ? 'Update Link Preview' : 'Upload Link Preview' }}
@@ -366,7 +361,12 @@
         @endif
 
         <!-- Upload File Final -->
-        @if(in_array($pesanan->status, ['Menunggu Pelunasan', 'Pelunasan Dibayar - Menunggu Verifikasi', 'Selesai']))
+        @if(in_array($pesanan->status, [
+            \App\Models\Pesanan::STATUS_MENUNGGU_PELUNASAN,
+            \App\Models\Pesanan::STATUS_PELUNASAN_PENDING,
+            \App\Models\Pesanan::STATUS_MENUNGGU_FILE_FINAL,
+            \App\Models\Pesanan::STATUS_SELESAI,
+        ]))
         <div class="card animate-slide delay-400">
             <h2 class="text-lg sm:text-xl font-bold text-gray-800 mb-4">
                 {{ $pesanan->file_final ? 'Perbarui File Final' : 'Upload File Final' }}

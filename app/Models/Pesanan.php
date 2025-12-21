@@ -15,12 +15,15 @@ class Pesanan extends Model
     // Status constants untuk memudahkan referensi
     const STATUS_PESANAN_DIBUAT = 'Pesanan Dibuat';
     const STATUS_MENUNGGU_DP = 'Menunggu Pembayaran DP';
+    const STATUS_DP_PENDING = 'DP Dibayar - Menunggu Verifikasi';
     const STATUS_DIPROSES = 'Sedang Diproses';
     const STATUS_PREVIEW_SIAP = 'Preview Siap';
+    const STATUS_REVISI_DIMINTA = 'Revisi Diminta';
     const STATUS_REVISI_DIPROSES = 'Revisi Diproses';
     const STATUS_REVISI_PREVIEW_SIAP = 'Revisi Preview Siap';
     const STATUS_REVISI_SELESAI = 'Revisi Selesai';
     const STATUS_MENUNGGU_PELUNASAN = 'Menunggu Pelunasan';
+    const STATUS_PELUNASAN_PENDING = 'Pelunasan Dibayar - Menunggu Verifikasi';
     const STATUS_MENUNGGU_FILE_FINAL = 'Menunggu File Final';
     const STATUS_SELESAI = 'Selesai';
     const STATUS_DIBATALKAN = 'Dibatalkan';
@@ -104,12 +107,15 @@ class Pesanan extends Model
         $badges = [
             self::STATUS_PESANAN_DIBUAT => 'bg-gray-100 text-gray-800',
             self::STATUS_MENUNGGU_DP => 'bg-yellow-100 text-yellow-800',
+            self::STATUS_DP_PENDING => 'bg-yellow-100 text-yellow-800',
             self::STATUS_DIPROSES => 'bg-blue-100 text-blue-800',
             self::STATUS_PREVIEW_SIAP => 'bg-purple-100 text-purple-800',
+            self::STATUS_REVISI_DIMINTA => 'bg-orange-100 text-orange-800',
             self::STATUS_REVISI_DIPROSES => 'bg-orange-100 text-orange-800',
             self::STATUS_REVISI_PREVIEW_SIAP => 'bg-indigo-100 text-indigo-800',
             self::STATUS_REVISI_SELESAI => 'bg-teal-100 text-teal-800',
             self::STATUS_MENUNGGU_PELUNASAN => 'bg-amber-100 text-amber-800',
+            self::STATUS_PELUNASAN_PENDING => 'bg-amber-100 text-amber-800',
             self::STATUS_MENUNGGU_FILE_FINAL => 'bg-cyan-100 text-cyan-800',
             self::STATUS_SELESAI => 'bg-green-100 text-green-800',
             self::STATUS_DIBATALKAN => 'bg-red-100 text-red-800',
@@ -167,6 +173,22 @@ class Pesanan extends Model
         ];
 
         return $order[$status] ?? 0;
+    }
+    
+    public static function clientStatuses(): array
+    {
+        return [
+            self::STATUS_MENUNGGU_DP,
+            self::STATUS_DIPROSES,
+            self::STATUS_PREVIEW_SIAP,
+            self::STATUS_REVISI_DIPROSES,
+            self::STATUS_REVISI_PREVIEW_SIAP,
+            self::STATUS_REVISI_SELESAI,
+            self::STATUS_MENUNGGU_PELUNASAN,
+            self::STATUS_MENUNGGU_FILE_FINAL,
+            self::STATUS_SELESAI,
+            self::STATUS_DIBATALKAN,
+        ];
     }
 
     // Revisi related methods

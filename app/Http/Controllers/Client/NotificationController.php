@@ -23,7 +23,10 @@ class ClientNotificationController extends Controller
         // Hitung pesanan yang ada update dalam 24 jam terakhir
         $pesananBaru = Pesanan::where('client_id', $clientId)
             ->where('updated_at', '>=', now()->subHours(24))
-            ->whereIn('status', ['Selesai', 'Perlu Revisi', 'Sedang Dikerjakan'])
+            ->whereNotIn('status', [
+                Pesanan::STATUS_SELESAI,
+                Pesanan::STATUS_DIBATALKAN,
+            ])
             ->count();
         
         // Hitung invoice yang belum dibayar

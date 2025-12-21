@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use App\Models\Invoice;
+use App\Models\Pesanan;
 use App\Mail\InvoiceMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,13 +55,12 @@ class PembayaranController extends Controller
             // Update status pesanan
             $pesanan = $invoice->pesanan;
             if ($invoice->tipe == 'DP') {
-                $pesanan->update(['status' => 'Sedang Diproses']);
+                $pesanan->update(['status' => Pesanan::STATUS_DIPROSES]);
             } elseif ($invoice->tipe == 'Pelunasan') {
-                // Cek apakah sudah ada file final
                 if ($pesanan->file_final) {
-                    $pesanan->update(['status' => 'Selesai']);
+                    $pesanan->update(['status' => Pesanan::STATUS_SELESAI]);
                 } else {
-                    $pesanan->update(['status' => 'Sedang Diproses']);
+                    $pesanan->update(['status' => Pesanan::STATUS_MENUNGGU_FILE_FINAL]);
                 }
             }
 
@@ -133,8 +133,8 @@ class PembayaranController extends Controller
             if ($pesanan) {
                 $pesanan->update([
                     'status' => $invoice->tipe === 'Pelunasan'
-                        ? 'Menunggu Pelunasan'
-                        : 'Menunggu Pembayaran DP'
+                        ? Pesanan::STATUS_MENUNGGU_PELUNASAN
+                        : Pesanan::STATUS_MENUNGGU_DP
                 ]);
             }
 

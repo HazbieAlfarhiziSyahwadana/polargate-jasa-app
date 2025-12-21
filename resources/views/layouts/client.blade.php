@@ -214,32 +214,24 @@
         >
             <div class="flex flex-col h-full">
                 <!-- Logo -->
-                <div class="flex items-center justify-center h-20 bg-black bg-opacity-10 border-b border-white border-opacity-10">
-                    <div class="text-center">
-                        @if(file_exists(public_path('storage/logo/polargate_logo_white-01.png')))
-                            <img src="{{ asset('storage/logo/polargate_logo_white-01.png') }}"
-                                 alt="PT Polargate Indonesia Kreasi"
-                                 class="h-10 mx-auto hover:scale-110 transition-transform duration-300">
-                        @else
-                            <img src="{{ asset('logo/polargate_logo_white-01.png') }}"
-                                 alt="PT Polargate Indonesia Kreasi"
-                                 class="h-10 mx-auto hover:scale-110 transition-transform duration-300">
-                        @endif
-                        <p class="text-xs text-blue-100 mt-1">Client Portal</p>
-                    </div>
+                <div class="flex flex-col items-center justify-center h-24 bg-black bg-opacity-10 border-b border-white border-opacity-10 space-y-1">
+                    <img src="{{ asset('images/logo/polargate-logo.png') }}"
+                         alt="Polargate Jasa Client"
+                         class="h-12 mx-auto hover:scale-105 transition-transform duration-300 drop-shadow-lg">
+                    <p class="text-xs tracking-[0.3em] text-blue-100 uppercase">Client Portal</p>
                 </div>
 
                 <!-- Navigation -->
                 <nav class="flex-1 overflow-y-auto py-6 px-3">
                     <!-- Dashboard -->
-                    <a href="{{ route('client.dashboard') }}" 
+                    <a href="{{ route('client.dashboard') }}"
                        class="sidebar-link flex items-center px-4 py-3 text-white hover:bg-white hover:bg-opacity-10 rounded-lg mb-1 {{ request()->routeIs('client.dashboard') ? 'active bg-white bg-opacity-20' : '' }}">
                         <i class="fas fa-home w-5 text-center mr-3"></i>
                         <span class="font-medium">Dashboard</span>
                     </a>
 
                     <!-- Layanan -->
-                    <a href="{{ route('client.layanan.index') }}" 
+                    <a href="{{ route('client.layanan.index') }}"
                        class="sidebar-link flex items-center px-4 py-3 text-white hover:bg-white hover:bg-opacity-10 rounded-lg mb-1 {{ request()->routeIs('client.layanan.*') ? 'active bg-white bg-opacity-20' : '' }}">
                         <i class="fas fa-th-large w-5 text-center mr-3"></i>
                         <span class="font-medium">Layanan</span>
@@ -249,11 +241,14 @@
                     @php
                         $pesananBaru = \App\Models\Pesanan::where('client_id', Auth::id())
                             ->where('updated_at', '>=', now()->subHours(24))
-                            ->whereIn('status', ['Selesai', 'Perlu Revisi', 'Sedang Dikerjakan'])
+                            ->whereNotIn('status', [
+                                \App\Models\Pesanan::STATUS_SELESAI,
+                                \App\Models\Pesanan::STATUS_DIBATALKAN,
+                            ])
                             ->count();
                     @endphp
-                    
-                    <a href="{{ route('client.pesanan.index') }}" 
+
+                    <a href="{{ route('client.pesanan.index') }}"
                        class="sidebar-link flex items-center justify-between px-4 py-3 text-white hover:bg-white hover:bg-opacity-10 rounded-lg mb-1 relative {{ request()->routeIs('client.pesanan.*') ? 'active bg-white bg-opacity-20' : '' }} {{ $pesananBaru > 0 ? 'has-notification' : '' }}">
                         <div class="flex items-center">
                             <i class="fas fa-shopping-cart w-5 text-center mr-3 {{ $pesananBaru > 0 ? 'notification-ring' : '' }}"></i>
@@ -263,15 +258,15 @@
                         <span class="notification-badge" id="pesananBadge">{{ $pesananBaru > 99 ? '99+' : $pesananBaru }}</span>
                         @endif
                     </a>
-                    
+
                     <!-- Revisi dengan Notifikasi -->
                     @php
                         $revisiPerluDiproses = \App\Models\Pesanan::where('client_id', Auth::id())
                             ->where('status', 'Perlu Revisi')
                             ->count();
                     @endphp
-                    
-                    <a href="{{ route('client.revisi.index') }}" 
+
+                    <a href="{{ route('client.revisi.index') }}"
                        class="sidebar-link flex items-center justify-between px-4 py-3 text-white hover:bg-white hover:bg-opacity-10 rounded-lg mb-1 relative {{ request()->routeIs('client.revisi.*') ? 'active bg-white bg-opacity-20' : '' }} {{ $revisiPerluDiproses > 0 ? 'has-notification' : '' }}">
                         <div class="flex items-center">
                             <i class="fas fa-pen w-5 text-center mr-3 {{ $revisiPerluDiproses > 0 ? 'notification-ring' : '' }}"></i>
@@ -290,8 +285,8 @@
                             ->where('status', 'Belum Bayar')
                             ->count();
                     @endphp
-                    
-                    <a href="{{ route('client.invoice.index') }}" 
+
+                    <a href="{{ route('client.invoice.index') }}"
                        class="sidebar-link flex items-center justify-between px-4 py-3 text-white hover:bg-white hover:bg-opacity-10 rounded-lg mb-1 relative {{ request()->routeIs('client.invoice.*') ? 'active bg-white bg-opacity-20' : '' }} {{ $invoiceBelumBayar > 0 ? 'has-notification' : '' }}">
                         <div class="flex items-center">
                             <i class="fas fa-file-invoice w-5 text-center mr-3 {{ $invoiceBelumBayar > 0 ? 'notification-ring' : '' }}"></i>
@@ -303,7 +298,7 @@
                     </a>
 
                     <!-- Profil -->
-                    <a href="{{ route('client.profil') }}" 
+                    <a href="{{ route('client.profil') }}"
                        class="sidebar-link flex items-center px-4 py-3 text-white hover:bg-white hover:bg-opacity-10 rounded-lg mb-1 {{ request()->routeIs('client.profil') ? 'active bg-white bg-opacity-20' : '' }}">
                         <i class="fas fa-user-circle w-5 text-center mr-3"></i>
                         <span class="font-medium">Profil</span>
@@ -345,8 +340,8 @@
                             <i class="fas fa-chevron-down text-gray-400 text-xs transition-transform duration-300" :class="open ? 'rotate-180' : ''"></i>
                         </button>
 
-                        <div x-show="open" 
-                             @click.away="open = false" 
+                        <div x-show="open"
+                             @click.away="open = false"
                              x-transition:enter="transition ease-out duration-200"
                              x-transition:enter-start="opacity-0 transform scale-95"
                              x-transition:enter-end="opacity-100 transform scale-100"
@@ -420,12 +415,12 @@
     <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-3 max-w-sm pointer-events-none">
         <!-- Toast notifications akan muncul di sini -->
     </div>
-    
+
     <!-- 🔊 Audio untuk Notification Sound (Hidden) -->
     <audio id="notificationSound" preload="auto">
         <source src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v////////////////////////////////////////////////////////////////AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAUAAAAAAAADhPqVGPUAAAAAAAAAAAAAAAAA//tQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==" type="audio/mpeg">
     </audio>
-    
+
     <!-- 🎯 Script Auto-refresh Badge + WhatsApp Style Notifications untuk Client -->
     <script>
         let previousCounts = {
@@ -433,12 +428,12 @@
             invoiceBelumBayar: {{ $invoiceBelumBayar ?? 0 }},
             revisiPerluDiproses: {{ $revisiPerluDiproses ?? 0 }}
         };
-        
+
         // Request permission untuk desktop notifications
         if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
         }
-        
+
         // Auto-refresh notifikasi setiap 30 detik
         function updateBadges() {
             fetch('{{ route("client.notifications.badge-count") }}')
@@ -448,53 +443,53 @@
                     if (data.pesananBaru > previousCounts.pesananBaru) {
                         const newCount = data.pesananBaru - previousCounts.pesananBaru;
                         showToastNotification(
-                            '📦 Update Pesanan!', 
-                            `${newCount} pesanan Anda ada update status`, 
+                            '📦 Update Pesanan!',
+                            `${newCount} pesanan Anda ada update status`,
                             'order',
                             '{{ route("client.pesanan.index") }}'
                         );
                         playNotificationSound();
                         showDesktopNotification('📦 Update Pesanan!', `${newCount} pesanan ada update`);
                     }
-                    
+
                     // Deteksi invoice baru atau belum dibayar
                     if (data.invoiceBelumBayar > previousCounts.invoiceBelumBayar) {
                         const newCount = data.invoiceBelumBayar - previousCounts.invoiceBelumBayar;
                         showToastNotification(
-                            '💳 Invoice Baru!', 
-                            `${newCount} invoice menunggu pembayaran`, 
+                            '💳 Invoice Baru!',
+                            `${newCount} invoice menunggu pembayaran`,
                             'invoice',
                             '{{ route("client.invoice.index") }}'
                         );
                         playNotificationSound();
                         showDesktopNotification('💳 Invoice Baru!', `${newCount} invoice menunggu pembayaran`);
                     }
-                    
+
                     // Deteksi revisi yang perlu diproses
                     if (data.revisiPerluDiproses > previousCounts.revisiPerluDiproses) {
                         const newCount = data.revisiPerluDiproses - previousCounts.revisiPerluDiproses;
                         showToastNotification(
-                            '✏️ Perlu Revisi!', 
-                            `${newCount} pesanan memerlukan revisi dari Anda`, 
+                            '✏️ Perlu Revisi!',
+                            `${newCount} pesanan memerlukan revisi dari Anda`,
                             'revision',
                             '{{ route("client.revisi.index") }}'
                         );
                         playNotificationSound();
                         showDesktopNotification('✏️ Perlu Revisi!', `${newCount} pesanan perlu revisi`);
                     }
-                    
+
                     // Update badges
                     updateBadge('pesananBadge', data.pesananBaru, '{{ route("client.pesanan.index") }}');
                     updateBadge('invoiceBadge', data.invoiceBelumBayar, '{{ route("client.invoice.index") }}');
                     updateBadge('revisiBadge', data.revisiPerluDiproses, '{{ route("client.revisi.index") }}');
-                    
+
                     // Update previous counts
                     previousCounts = {
                         pesananBaru: data.pesananBaru,
                         invoiceBelumBayar: data.invoiceBelumBayar,
                         revisiPerluDiproses: data.revisiPerluDiproses
                     };
-                    
+
                     console.log('📊 Notifikasi client updated:', data);
                 })
                 .catch(error => console.error('❌ Error fetching badge count:', error));
@@ -503,10 +498,10 @@
         function updateBadge(badgeId, count, linkUrl) {
             const badge = document.getElementById(badgeId);
             const link = document.querySelector(`a[href="${linkUrl}"]`);
-            
+
             if (count > 0) {
                 const displayCount = count > 99 ? '99+' : count;
-                
+
                 if (badge) {
                     badge.textContent = displayCount;
                     badge.classList.remove('hidden');
@@ -517,7 +512,7 @@
                     newBadge.textContent = displayCount;
                     link.appendChild(newBadge);
                 }
-                
+
                 if (link && !link.classList.contains('has-notification')) {
                     link.classList.add('has-notification');
                     const icon = link.querySelector('i.fa-shopping-cart, i.fa-file-invoice, i.fa-pen');
@@ -525,7 +520,7 @@
                 }
             } else {
                 if (badge) badge.remove();
-                
+
                 if (link) {
                     link.classList.remove('has-notification');
                     const icon = link.querySelector('i.fa-shopping-cart, i.fa-file-invoice, i.fa-pen');
@@ -533,25 +528,25 @@
                 }
             }
         }
-        
+
         // 🎨 WhatsApp-style Toast Notification
         function showToastNotification(title, message, type, link) {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             toast.className = 'toast-notification transform translate-x-[400px] opacity-0 pointer-events-auto';
-            
+
             const colors = {
                 invoice: 'from-purple-500 to-purple-600',
                 order: 'from-blue-500 to-blue-600',
                 revision: 'from-orange-500 to-orange-600'
             };
-            
+
             const icons = {
                 invoice: '💳',
                 order: '📦',
                 revision: '✏️'
             };
-            
+
             toast.innerHTML = `
                 <a href="${link}" class="block">
                     <div class="bg-gradient-to-r ${colors[type]} text-white rounded-xl shadow-2xl p-4 cursor-pointer hover:shadow-3xl transition-all duration-300 border-2 border-white/20 backdrop-blur-sm min-w-[320px] hover:scale-105">
@@ -579,22 +574,22 @@
                     </div>
                 </a>
             `;
-            
+
             container.appendChild(toast);
-            
+
             // Trigger animation
             setTimeout(() => {
                 toast.classList.remove('translate-x-[400px]', 'opacity-0');
                 toast.classList.add('show');
             }, 100);
-            
+
             // Auto remove after 7 seconds
             setTimeout(() => {
                 toast.classList.add('hide');
                 setTimeout(() => toast.remove(), 400);
             }, 7000);
         }
-        
+
         // 🔊 Play notification sound
         function playNotificationSound() {
             const audio = document.getElementById('notificationSound');
@@ -603,7 +598,7 @@
                 audio.play().catch(e => console.log('Sound play prevented:', e));
             }
         }
-        
+
         // 🖥️ Desktop notification
         function showDesktopNotification(title, body) {
             if ('Notification' in window && Notification.permission === 'granted') {
@@ -617,13 +612,69 @@
             }
         }
 
+        // Countdown deadline global
+        let deadlineCountdownInterval = null;
+
+        function formatCountdown(diff) {
+            const totalSeconds = Math.max(0, Math.floor(diff / 1000));
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const pad = (value) => value.toString().padStart(2, '0');
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        function updateDeadlineCountdowns() {
+            const countdownElements = document.querySelectorAll('[data-deadline]');
+            const now = Date.now();
+
+            countdownElements.forEach(element => {
+                const deadline = element.getAttribute('data-deadline');
+                if (!deadline) return;
+
+                const deadlineTime = Date.parse(deadline);
+                if (Number.isNaN(deadlineTime)) return;
+
+                const diff = deadlineTime - now;
+                if (diff <= 0) {
+                    element.textContent = 'Jatuh tempo';
+                    element.classList.add('text-red-600', 'font-semibold');
+                } else {
+                    element.textContent = formatCountdown(diff);
+                }
+            });
+        }
+
+        function refreshCountdowns() {
+            const countdownElements = document.querySelectorAll('[data-deadline]');
+
+            if (!countdownElements.length) {
+                if (deadlineCountdownInterval) {
+                    clearInterval(deadlineCountdownInterval);
+                    deadlineCountdownInterval = null;
+                }
+                return;
+            }
+
+            updateDeadlineCountdowns();
+
+            if (deadlineCountdownInterval) {
+                clearInterval(deadlineCountdownInterval);
+            }
+
+            deadlineCountdownInterval = setInterval(updateDeadlineCountdowns, 1000);
+        }
+
+        window.refreshCountdowns = refreshCountdowns;
+
         // Initial update
         document.addEventListener('DOMContentLoaded', function() {
             updateBadges();
-            
+            refreshCountdowns();
+
             // Auto-refresh setiap 30 detik
             setInterval(updateBadges, 30000);
-            
+
             console.log('🚀 Client notification system initialized');
         });
 
@@ -631,6 +682,7 @@
         document.addEventListener('visibilitychange', function() {
             if (!document.hidden) {
                 updateBadges();
+                refreshCountdowns();
                 console.log('👁️ Tab active - refreshing client notifications');
             }
         });

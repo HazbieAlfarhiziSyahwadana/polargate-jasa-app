@@ -142,9 +142,13 @@
                     class="filter-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition">
                 <option value="">Semua Status</option>
                 <option value="menunggu pembayaran dp">Menunggu Pembayaran DP</option>
+                <option value="dp dibayar - menunggu verifikasi">DP Dibayar - Menunggu Verifikasi</option>
                 <option value="sedang diproses">Sedang Diproses</option>
                 <option value="preview siap">Preview Siap</option>
+                <option value="revisi diproses">Revisi Diproses</option>
                 <option value="menunggu pelunasan">Menunggu Pelunasan</option>
+                <option value="menunggu file final">Menunggu File Final</option>
+                <option value="pelunasan dibayar - menunggu verifikasi">Pelunasan Dibayar - Menunggu Verifikasi</option>
                 <option value="selesai">Selesai</option>
                 <option value="dibatalkan">Dibatalkan</option>
             </select>
@@ -177,7 +181,7 @@
         @php
             $statusClass = 'badge-info';
             if($item->status == 'Selesai') $statusClass = 'badge-success';
-            if(in_array($item->status, ['Menunggu Pembayaran DP', 'Menunggu Pelunasan'])) $statusClass = 'badge-warning';
+            if(in_array($item->status, ['Menunggu Pembayaran DP', 'Menunggu Pelunasan', 'Menunggu File Final'])) $statusClass = 'badge-warning';
             if($item->status == 'Dibatalkan') $statusClass = 'badge-danger';
 
             $invoiceDP = $item->invoices->where('tipe', 'DP')->first();
@@ -294,6 +298,25 @@
                 @endif
             </div>
         </div>
+
+        @if($item->status === \App\Models\Pesanan::STATUS_MENUNGGU_DP && $invoiceDP && $invoiceDP->status !== 'Lunas' && $invoiceDP->tanggal_jatuh_tempo)
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4 rounded-r-lg flex items-start gap-3">
+            <svg class="w-6 h-6 text-yellow-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>
+                <p class="text-sm font-semibold text-gray-800">
+                    Bayar DP maksimal 1 jam (sebelum {{ $invoiceDP->tanggal_jatuh_tempo->format('d M Y H:i') }} WIB)
+                </p>
+                <p class="text-xs text-gray-600">
+                    DP hanya tersedia selama 1 jam setelah pesanan dibuat. Setelah melewati batas ini, sistem akan membatalkan pesanan Anda.
+                </p>
+                <p class="text-xs font-semibold text-red-600 mt-1">
+                    Sisa waktu: <span class="deadline-countdown" data-deadline="{{ $invoiceDP->tanggal_jatuh_tempo->toIso8601String() }}">--:--</span>
+                </p>
+            </div>
+        </div>
+        @endif
 
         <!-- Pesan Penolakan Pembayaran -->
         @if($invoiceDitolak && $invoiceDitolak->alasan_penolakan)

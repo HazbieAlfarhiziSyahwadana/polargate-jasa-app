@@ -21,7 +21,7 @@ class Invoice extends Model
 
     protected $casts = [
         'jumlah' => 'decimal:2',
-        'tanggal_jatuh_tempo' => 'date',
+        'tanggal_jatuh_tempo' => 'datetime',
     ];
 
     // Relasi

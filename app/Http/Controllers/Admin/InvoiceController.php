@@ -82,12 +82,12 @@ class InvoiceController extends Controller
             'tipe' => 'DP',
             'jumlah' => $jumlahDP,
             'status' => 'Belum Dibayar',
-            'tanggal_jatuh_tempo' => Carbon::now()->addDays(3),
+            'tanggal_jatuh_tempo' => Carbon::now()->addHour(),
         ]);
 
         // Update status pesanan
         $pesanan->update([
-            'status' => 'Menunggu Pembayaran DP'
+            'status' => Pesanan::STATUS_MENUNGGU_DP
         ]);
 
         return redirect()->back()
@@ -118,12 +118,12 @@ class InvoiceController extends Controller
             'tipe' => 'Pelunasan',
             'jumlah' => $jumlahPelunasan,
             'status' => 'Belum Dibayar',
-            'tanggal_jatuh_tempo' => Carbon::now()->addDays(3),
+            'tanggal_jatuh_tempo' => Carbon::now()->addHour(),
         ]);
 
         // Update status pesanan
         $pesanan->update([
-            'status' => 'Menunggu Pelunasan'
+            'status' => Pesanan::STATUS_MENUNGGU_PELUNASAN
         ]);
 
         return redirect()->back()
@@ -167,11 +167,12 @@ class InvoiceController extends Controller
         // Update status pesanan
         $pesanan = $pembayaran->invoice->pesanan;
         if ($pembayaran->invoice->tipe === 'DP') {
-            $pesanan->update(['status' => 'Sedang Diproses']);
+            $pesanan->update(['status' => Pesanan::STATUS_DIPROSES]);
         } else {
-            // Jika pelunasan, cek apakah file final sudah ada
             if ($pesanan->file_final) {
-                $pesanan->update(['status' => 'Selesai']);
+                $pesanan->update(['status' => Pesanan::STATUS_SELESAI]);
+            } else {
+                $pesanan->update(['status' => Pesanan::STATUS_MENUNGGU_FILE_FINAL]);
             }
         }
 
@@ -207,13 +208,13 @@ public function rejectPayment(Request $request, Pembayaran $pembayaran)
         ]);
 
         // Jika admin memilih untuk membatalkan pesanan
-        if ($request->has('batalkan_pesanan') && $request->batalkan_pesanan) {
-            $pesanan = $pembayaran->invoice->pesanan;
-            
-            $pesanan->update([
-                'status' => 'Dibatalkan',
-                'alasan_pembatalan' => 'Pesanan dibatalkan karena pembayaran ditolak: ' . $validated['catatan_verifikasi']
-            ]);
+            if ($request->has('batalkan_pesanan') && $request->batalkan_pesanan) {
+                $pesanan = $pembayaran->invoice->pesanan;
+                
+                $pesanan->update([
+                    'status' => Pesanan::STATUS_DIBATALKAN,
+                    'alasan_pembatalan' => 'Pesanan dibatalkan karena pembayaran ditolak: ' . $validated['catatan_verifikasi']
+                ]);
 
             // Invoice akan otomatis dibatalkan melalui observer
         }
