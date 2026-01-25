@@ -576,8 +576,7 @@
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('landing') }}">
                 <img src="{{ asset('images/logo/polargate-logo.png') }}"
                      alt="Polargate Jasa"
-                     height="52"
-                     class="shadow-sm rounded-3">
+                     height="52">
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">

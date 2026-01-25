@@ -115,6 +115,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     
     // Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/chart-pesanan', [App\Http\Controllers\Admin\DashboardController::class, 'getChartPesanan'])->name('dashboard.chart.pesanan');
+    Route::get('/dashboard/chart-pendapatan', [App\Http\Controllers\Admin\DashboardController::class, 'getChartPendapatan'])->name('dashboard.chart.pendapatan');
 
     // Kelola Layanan
     Route::prefix('layanan')->name('layanan.')->group(function () {
@@ -216,15 +218,23 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     });
 
     // Laporan
-    Route::prefix('laporan')->name('laporan.')->group(function () {
-        Route::get('/keuangan', [AdminLaporanController::class, 'keuangan'])->name('keuangan');
-        Route::get('/pemesanan', [AdminLaporanController::class, 'pemesanan'])->name('pemesanan');
-        Route::get('/client', [AdminLaporanController::class, 'client'])->name('client');
-        Route::get('/revisi', [AdminLaporanController::class, 'revisi'])->name('revisi'); // ✅ TAMBAH INI
-        Route::get('/export-keuangan', [AdminLaporanController::class, 'exportKeuangan'])->name('export-keuangan');
-        Route::get('/export-pemesanan', [AdminLaporanController::class, 'exportPemesanan'])->name('export-pemesanan');
-        Route::get('/export-revisi', [AdminLaporanController::class, 'exportRevisi'])->name('export-revisi'); // ✅ TAMBAH INI
-    });
+Route::prefix('laporan')->name('laporan.')->group(function () {
+    Route::get('/keuangan', [AdminLaporanController::class, 'keuangan'])->name('keuangan');
+    Route::get('/pemesanan', [AdminLaporanController::class, 'pemesanan'])->name('pemesanan');
+    Route::get('/client', [AdminLaporanController::class, 'client'])->name('client');
+    Route::get('/revisi', [AdminLaporanController::class, 'revisi'])->name('revisi');
+    
+    // Export CSV
+    Route::get('/export-keuangan', [AdminLaporanController::class, 'exportKeuangan'])->name('export-keuangan');
+    Route::get('/export-pemesanan', [AdminLaporanController::class, 'exportPemesanan'])->name('export-pemesanan');
+    Route::get('/export-revisi', [AdminLaporanController::class, 'exportRevisi'])->name('export-revisi');
+    Route::get('/export-client', [AdminLaporanController::class, 'exportClient'])->name('export-client');
+    
+    // Export PDF (PERBAIKAN: pindah ke sini dan perbaiki nama)
+    Route::get('/keuangan/download-pdf', [AdminLaporanController::class, 'downloadKeuanganPDF'])->name('keuangan.download-pdf');
+    Route::get('/pemesanan/download-pdf', [AdminLaporanController::class, 'downloadPemesananPDF'])->name('pemesanan.download-pdf');
+    Route::get('/client/download-pdf', [AdminLaporanController::class, 'downloadClientPDF'])->name('client.download-pdf');
+});
 
     // Pengaturan Landing Page
     Route::prefix('settings')->name('settings.')->group(function () {

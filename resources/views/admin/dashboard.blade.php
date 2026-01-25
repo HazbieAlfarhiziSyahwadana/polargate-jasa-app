@@ -74,9 +74,43 @@
         color: #ef4444;
     }
 
+    .search-highlight {
+        background-color: #fef3c7;
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: 600;
+    }
+
+    kbd {
+        background-color: #f3f4f6;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-family: monospace;
+        font-size: 0.75rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-input {
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 350px;
+    }
+
     @media (max-width: 768px) {
         .overflow-x-auto {
             -webkit-overflow-scrolling: touch;
+        }
+        .chart-container {
+            height: 300px;
         }
     }
 </style>
@@ -149,6 +183,59 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grafik Section -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-6">
+    <!-- Grafik Pesanan Selesai per Bulan -->
+    <div class="card animate-slide delay-100">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-800">Pesanan Selesai per Bulan</h2>
+            <div class="flex items-center gap-3">
+                <select id="yearSelectPesanan" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    @for($y = date('Y'); $y >= date('Y') - 5; $y--)
+                        <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
+                    @endfor
+                </select>
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="pesananChart"></canvas>
+        </div>
+        <div class="mt-4 text-center text-sm text-gray-600">
+            <span class="font-semibold" id="totalPesananYear">0</span> pesanan selesai di tahun <span id="selectedYear">{{ date('Y') }}</span>
+        </div>
+    </div>
+
+    <!-- Grafik Pendapatan per Bulan -->
+    <div class="card animate-slide delay-200">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-800">Pendapatan per Bulan</h2>
+            <div class="flex items-center gap-3">
+                <select id="yearSelectPendapatan" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 text-sm">
+                    @for($y = date('Y'); $y >= date('Y') - 5; $y--)
+                        <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
+                    @endfor
+                </select>
+                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="pendapatanChart"></canvas>
+        </div>
+        <div class="mt-4 text-center text-sm text-gray-600">
+            Total: <span class="font-semibold text-green-600" id="totalPendapatanYear">Rp 0</span> di tahun <span id="selectedYearPendapatan">{{ date('Y') }}</span>
         </div>
     </div>
 </div>
@@ -245,21 +332,116 @@
     </div>
 </div>
 
+<!-- Search Bar - Tepat di atas Pesanan & Invoice -->
+<div class="mb-4">
+    <div class="card">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Search Pesanan -->
+            <div>
+                <label for="searchPesanan" class="block text-sm font-medium text-gray-700 mb-2">
+                    <svg class="w-4 h-4 inline mr-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Cari Pesanan
+                </label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchPesanan"
+                        class="search-input w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none text-sm" 
+                        placeholder="Cari kode pesanan, client, layanan..."
+                        autocomplete="off"
+                    >
+                    <button type="button" id="clearPesanan" class="hidden absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Pesanan Search Info -->
+                <div id="pesananSearchInfo" class="hidden mt-2 text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-lg">
+                    <span class="font-semibold" id="pesananCount">0</span> pesanan ditemukan
+                </div>
+            </div>
+
+            <!-- Search Invoice -->
+            <div>
+                <label for="searchInvoice" class="block text-sm font-medium text-gray-700 mb-2">
+                    <svg class="w-4 h-4 inline mr-1 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Cari Invoice
+                </label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInvoice"
+                        class="search-input w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all outline-none text-sm" 
+                        placeholder="Cari nomor invoice, client, pesanan..."
+                        autocomplete="off"
+                    >
+                    <button type="button" id="clearInvoice" class="hidden absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Invoice Search Info -->
+                <div id="invoiceSearchInfo" class="hidden mt-2 text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">
+                    <span class="font-semibold" id="invoiceCount">0</span> invoice ditemukan
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
+            <div class="flex gap-2">
+                <button type="button" id="resetAllSearch" class="btn-secondary text-sm flex items-center gap-2 px-4 py-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Reset Semua
+                </button>
+            </div>
+            <p class="text-xs text-gray-500">
+                💡 Tips: Tekan <kbd class="px-2 py-1 bg-gray-100 rounded text-xs font-mono border border-gray-300">Ctrl + K</kbd> untuk pencarian pesanan, 
+                <kbd class="px-2 py-1 bg-gray-100 rounded text-xs font-mono border border-gray-300">Ctrl + I</kbd> untuk invoice
+            </p>
+        </div>
+    </div>
+</div>
+
 <!-- Grid Bawah -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
     <!-- Pesanan Terbaru -->
     <div class="card animate-slide delay-100">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-800">Pesanan Terbaru</h2>
+            <h2 class="text-xl font-bold text-gray-800">
+                Pesanan Terbaru
+                <span id="pesananSearchIndicator" class="hidden text-sm font-normal text-blue-600">(Hasil Pencarian)</span>
+            </h2>
             <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
             </div>
         </div>
-        <div class="space-y-3">
+        <div class="space-y-3" id="pesananContainer">
             @forelse($pesanan_terbaru as $pesanan)
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg item-row">
+            <div class="pesanan-row flex items-center justify-between p-4 bg-gray-50 rounded-lg item-row"
+                 data-kode="{{ strtolower($pesanan->kode_pesanan) }}"
+                 data-client="{{ strtolower($pesanan->client->name) }}"
+                 data-layanan="{{ strtolower($pesanan->layanan->nama_layanan) }}">
                 <div class="flex-1">
                     <p class="font-semibold text-gray-800">{{ $pesanan->kode_pesanan }}</p>
                     <p class="text-sm text-gray-600">{{ $pesanan->client->name }}</p>
@@ -271,7 +453,7 @@
                 </div>
             </div>
             @empty
-            <div class="text-center py-8">
+            <div class="text-center py-8" id="pesananEmpty">
                 <svg class="w-16 h-16 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
@@ -279,24 +461,40 @@
             </div>
             @endforelse
         </div>
+        
+        <!-- No Results for Pesanan -->
+        <div id="pesananNoResults" class="hidden text-center py-8">
+            <svg class="w-16 h-16 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <p class="text-gray-500 font-medium">Tidak ada pesanan yang cocok</p>
+            <p class="text-gray-400 text-sm mt-1">Coba ubah kata kunci pencarian</p>
+        </div>
+        
         <a href="{{ route('admin.pesanan.index') }}" class="block text-center text-primary-600 hover:text-primary-700 font-medium mt-4 transition-colors">
             Lihat Semua Pesanan →
         </a>
     </div>
 
-    <!-- Invoice Pending (DP & Pelunasan yang belum dibayar + Menunggu Verifikasi) -->
+    <!-- Invoice Pending -->
     <div class="card animate-slide delay-200">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-800">Invoice Perlu Perhatian</h2>
+            <h2 class="text-xl font-bold text-gray-800">
+                Invoice Perlu Perhatian
+                <span id="invoiceSearchIndicator" class="hidden text-sm font-normal text-red-600">(Hasil Pencarian)</span>
+            </h2>
             <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
         </div>
-        <div class="space-y-3">
+        <div class="space-y-3" id="invoiceContainer">
             @forelse($invoice_pending as $invoice)
-            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg item-row">
+            <div class="invoice-row flex items-center justify-between p-4 bg-gray-50 rounded-lg item-row"
+                 data-nomor="{{ strtolower($invoice->nomor_invoice) }}"
+                 data-client="{{ strtolower($invoice->pesanan->client->name ?? '') }}"
+                 data-pesanan="{{ strtolower($invoice->pesanan->kode_pesanan) }}">
                 <div class="flex-1">
                     <p class="font-semibold text-gray-800">{{ $invoice->nomor_invoice }}</p>
                     <p class="text-sm text-gray-600">{{ $invoice->pesanan->client->name ?? 'N/A' }}</p>
@@ -324,7 +522,7 @@
                 </div>
             </div>
             @empty
-            <div class="text-center py-8">
+            <div class="text-center py-8" id="invoiceEmpty">
                 <svg class="w-16 h-16 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -332,6 +530,16 @@
             </div>
             @endforelse
         </div>
+        
+        <!-- No Results for Invoice -->
+        <div id="invoiceNoResults" class="hidden text-center py-8">
+            <svg class="w-16 h-16 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <p class="text-gray-500 font-medium">Tidak ada invoice yang cocok</p>
+            <p class="text-gray-400 text-sm mt-1">Coba ubah kata kunci pencarian</p>
+        </div>
+        
         <div class="flex gap-2 mt-4">
             <a href="{{ route('admin.invoice.index') }}?status=Belum+Dibayar" class="flex-1 text-center text-primary-600 hover:text-primary-700 font-medium transition-colors">
                 Lihat Invoice Pending →
@@ -343,7 +551,7 @@
     </div>
 </div>
 
-<!-- Grid Kedua -->
+<!-- Grid Ketiga -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mt-6">
     <!-- Layanan Populer -->
     <div class="card animate-slide delay-300">
@@ -437,6 +645,9 @@
     </div>
 </div>
 
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const isFirstLoad = !sessionStorage.getItem('dashboard_loaded');
@@ -449,6 +660,391 @@
                 document.body.classList.remove('page-load');
             }, 1000);
         }
+
+        // ==========================================
+        // 📊 CHART.JS CONFIGURATION
+        // ==========================================
+        
+        let pesananChart, pendapatanChart;
+        
+        // Data untuk grafik (akan di-populate dari AJAX)
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        
+        // Inisialisasi Chart Pesanan
+        const ctxPesanan = document.getElementById('pesananChart').getContext('2d');
+        pesananChart = new Chart(ctxPesanan, {
+            type: 'bar',
+            data: {
+                labels: monthNames,
+                datasets: [{
+                    label: 'Pesanan Selesai',
+                    data: Array(12).fill(0),
+                    backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    barThickness: 'flex'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + ' pesanan selesai';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Inisialisasi Chart Pendapatan
+        const ctxPendapatan = document.getElementById('pendapatanChart').getContext('2d');
+        pendapatanChart = new Chart(ctxPendapatan, {
+            type: 'line',
+            data: {
+                labels: monthNames,
+                datasets: [{
+                    label: 'Pendapatan',
+                    data: Array(12).fill(0),
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return 'Rp ' + new Intl.NumberFormat('id-ID').format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                if (value >= 1000000) {
+                                    return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
+                                } else if (value >= 1000) {
+                                    return 'Rp ' + (value / 1000).toFixed(0) + 'rb';
+                                }
+                                return 'Rp ' + value;
+                            },
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Fungsi untuk load data chart
+        function loadChartData(year, type) {
+            const url = type === 'pesanan' 
+                ? `/admin/dashboard/chart-pesanan?year=${year}`
+                : `/admin/dashboard/chart-pendapatan?year=${year}`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (type === 'pesanan') {
+                        pesananChart.data.datasets[0].data = data.data;
+                        pesananChart.update('active');
+                        
+                        const total = data.data.reduce((a, b) => a + b, 0);
+                        document.getElementById('totalPesananYear').textContent = total;
+                        document.getElementById('selectedYear').textContent = year;
+                    } else {
+                        pendapatanChart.data.datasets[0].data = data.data;
+                        pendapatanChart.update('active');
+                        
+                        const total = data.data.reduce((a, b) => a + b, 0);
+                        document.getElementById('totalPendapatanYear').textContent = 
+                            'Rp ' + new Intl.NumberFormat('id-ID').format(total);
+                        document.getElementById('selectedYearPendapatan').textContent = year;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading chart data:', error);
+                });
+        }
+
+        // Event listener untuk dropdown tahun
+        document.getElementById('yearSelectPesanan').addEventListener('change', function() {
+            loadChartData(this.value, 'pesanan');
+        });
+
+        document.getElementById('yearSelectPendapatan').addEventListener('change', function() {
+            loadChartData(this.value, 'pendapatan');
+        });
+
+        // Load data awal
+        const currentYear = new Date().getFullYear();
+        loadChartData(currentYear, 'pesanan');
+        loadChartData(currentYear, 'pendapatan');
+
+        // ==========================================
+        // 🔍 SEARCH FUNCTIONALITY (EXISTING CODE)
+        // ==========================================
+        
+        // Search Inputs
+        const searchPesanan = document.getElementById('searchPesanan');
+        const searchInvoice = document.getElementById('searchInvoice');
+        
+        // Clear Buttons
+        const clearPesanan = document.getElementById('clearPesanan');
+        const clearInvoice = document.getElementById('clearInvoice');
+        const resetAllButton = document.getElementById('resetAllSearch');
+        
+        // Search Info
+        const pesananSearchInfo = document.getElementById('pesananSearchInfo');
+        const invoiceSearchInfo = document.getElementById('invoiceSearchInfo');
+        const pesananCountSpan = document.getElementById('pesananCount');
+        const invoiceCountSpan = document.getElementById('invoiceCount');
+        
+        // Indicators
+        const pesananSearchIndicator = document.getElementById('pesananSearchIndicator');
+        const invoiceSearchIndicator = document.getElementById('invoiceSearchIndicator');
+        
+        // Rows
+        const pesananRows = document.querySelectorAll('.pesanan-row');
+        const invoiceRows = document.querySelectorAll('.invoice-row');
+        
+        // No Results
+        const pesananNoResults = document.getElementById('pesananNoResults');
+        const invoiceNoResults = document.getElementById('invoiceNoResults');
+        
+        // Empty states
+        const pesananEmpty = document.getElementById('pesananEmpty');
+        const invoiceEmpty = document.getElementById('invoiceEmpty');
+
+        // SEARCH PESANAN FUNCTION
+        function searchPesananData() {
+            const searchTerm = searchPesanan.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            pesananRows.forEach(row => {
+                const kode = row.dataset.kode || '';
+                const client = row.dataset.client || '';
+                const layanan = row.dataset.layanan || '';
+                
+                const matches = kode.includes(searchTerm) || 
+                               client.includes(searchTerm) || 
+                               layanan.includes(searchTerm);
+                
+                if (matches || searchTerm === '') {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update UI for Pesanan
+            if (searchTerm) {
+                pesananSearchInfo.classList.remove('hidden');
+                pesananCountSpan.textContent = visibleCount;
+                clearPesanan.classList.remove('hidden');
+                
+                if (pesananRows.length > 0) {
+                    pesananSearchIndicator.classList.remove('hidden');
+                }
+                
+                if (pesananRows.length > 0) {
+                    if (visibleCount === 0) {
+                        pesananNoResults.classList.remove('hidden');
+                        if (pesananEmpty) pesananEmpty.style.display = 'none';
+                    } else {
+                        pesananNoResults.classList.add('hidden');
+                    }
+                }
+            } else {
+                pesananSearchInfo.classList.add('hidden');
+                clearPesanan.classList.add('hidden');
+                pesananSearchIndicator.classList.add('hidden');
+                pesananNoResults.classList.add('hidden');
+                
+                if (pesananEmpty && pesananRows.length === 0) {
+                    pesananEmpty.style.display = '';
+                }
+            }
+        }
+
+        // SEARCH INVOICE FUNCTION
+        function searchInvoiceData() {
+            const searchTerm = searchInvoice.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            invoiceRows.forEach(row => {
+                const nomor = row.dataset.nomor || '';
+                const client = row.dataset.client || '';
+                const pesanan = row.dataset.pesanan || '';
+                
+                const matches = nomor.includes(searchTerm) || 
+                               client.includes(searchTerm) || 
+                               pesanan.includes(searchTerm);
+                
+                if (matches || searchTerm === '') {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (searchTerm) {
+                invoiceSearchInfo.classList.remove('hidden');
+                invoiceCountSpan.textContent = visibleCount;
+                clearInvoice.classList.remove('hidden');
+                
+                if (invoiceRows.length > 0) {
+                    invoiceSearchIndicator.classList.remove('hidden');
+                }
+                
+                if (invoiceRows.length > 0) {
+                    if (visibleCount === 0) {
+                        invoiceNoResults.classList.remove('hidden');
+                        if (invoiceEmpty) invoiceEmpty.style.display = 'none';
+                    } else {
+                        invoiceNoResults.classList.add('hidden');
+                    }
+                }
+            } else {
+                invoiceSearchInfo.classList.add('hidden');
+                clearInvoice.classList.add('hidden');
+                invoiceSearchIndicator.classList.add('hidden');
+                invoiceNoResults.classList.add('hidden');
+                
+                if (invoiceEmpty && invoiceRows.length === 0) {
+                    invoiceEmpty.style.display = '';
+                }
+            }
+        }
+
+        // EVENT LISTENERS
+        searchPesanan.addEventListener('input', searchPesananData);
+        clearPesanan.addEventListener('click', () => {
+            searchPesanan.value = '';
+            searchPesanan.focus();
+            searchPesananData();
+        });
+
+        searchInvoice.addEventListener('input', searchInvoiceData);
+        clearInvoice.addEventListener('click', () => {
+            searchInvoice.value = '';
+            searchInvoice.focus();
+            searchInvoiceData();
+        });
+
+        resetAllButton.addEventListener('click', () => {
+            searchPesanan.value = '';
+            searchInvoice.value = '';
+            searchPesananData();
+            searchInvoiceData();
+        });
+
+        // KEYBOARD SHORTCUTS
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchPesanan.focus();
+            }
+            
+            if ((e.ctrlKey || e.metaKey) && e.key === 'i') {
+                e.preventDefault();
+                searchInvoice.focus();
+            }
+            
+            if (e.key === 'Escape') {
+                if (document.activeElement === searchPesanan && searchPesanan.value) {
+                    searchPesanan.value = '';
+                    searchPesananData();
+                    searchPesanan.blur();
+                } else if (document.activeElement === searchInvoice && searchInvoice.value) {
+                    searchInvoice.value = '';
+                    searchInvoiceData();
+                    searchInvoice.blur();
+                }
+            }
+        });
     });
 
     window.addEventListener('beforeunload', function(e) {

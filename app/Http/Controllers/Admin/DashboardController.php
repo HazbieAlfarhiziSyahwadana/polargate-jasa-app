@@ -18,8 +18,13 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        // ==========================================
+        // 🔍 FITUR SEARCH
+        // ==========================================
+        $search = $request->input('search');
+        
         // ==========================================
         // 📊 DATA STATISTIK UTAMA - EXCLUDE DIBATALKAN
         // ==========================================
@@ -55,7 +60,6 @@ class DashboardController extends Controller
         // ==========================================
         $invoice_stats = [
             'dp' => [
-                // Total invoice DP (EXCLUDE dibatalkan dan pesanan dibatalkan)
                 'total' => Invoice::where('tipe', 'DP')
                     ->where('status', '!=', 'Dibatalkan')
                     ->whereHas('pesanan', function($q) {
@@ -63,7 +67,6 @@ class DashboardController extends Controller
                     })
                     ->count(),
                 
-                // Invoice DP yang lunas
                 'lunas' => Invoice::where('tipe', 'DP')
                     ->where('status', 'Lunas')
                     ->whereHas('pesanan', function($q) {
@@ -71,7 +74,6 @@ class DashboardController extends Controller
                     })
                     ->count(),
                 
-                // Invoice DP yang belum dibayar (EXCLUDE dibatalkan)
                 'pending' => Invoice::where('tipe', 'DP')
                     ->whereIn('status', ['Belum Dibayar', 'Belum Lunas'])
                     ->whereHas('pesanan', function($q) {
@@ -79,7 +81,6 @@ class DashboardController extends Controller
                     })
                     ->count(),
                 
-                // Total nilai semua invoice DP (EXCLUDE dibatalkan dan pesanan dibatalkan)
                 'total_amount' => Invoice::where('tipe', 'DP')
                     ->where('status', '!=', 'Dibatalkan')
                     ->whereHas('pesanan', function($q) {
@@ -87,7 +88,6 @@ class DashboardController extends Controller
                     })
                     ->sum('jumlah'),
                 
-                // Total nilai invoice DP yang lunas
                 'lunas_amount' => Invoice::where('tipe', 'DP')
                     ->where('status', 'Lunas')
                     ->whereHas('pesanan', function($q) {
@@ -95,7 +95,6 @@ class DashboardController extends Controller
                     })
                     ->sum('jumlah'),
                 
-                // Total nilai invoice DP yang pending
                 'pending_amount' => Invoice::where('tipe', 'DP')
                     ->whereIn('status', ['Belum Dibayar', 'Belum Lunas'])
                     ->whereHas('pesanan', function($q) {
@@ -104,7 +103,6 @@ class DashboardController extends Controller
                     ->sum('jumlah')
             ],
             'pelunasan' => [
-                // Total invoice Pelunasan (EXCLUDE dibatalkan dan pesanan dibatalkan)
                 'total' => Invoice::where('tipe', 'Pelunasan')
                     ->where('status', '!=', 'Dibatalkan')
                     ->whereHas('pesanan', function($q) {
@@ -112,7 +110,6 @@ class DashboardController extends Controller
                     })
                     ->count(),
                 
-                // Invoice Pelunasan yang lunas
                 'lunas' => Invoice::where('tipe', 'Pelunasan')
                     ->where('status', 'Lunas')
                     ->whereHas('pesanan', function($q) {
@@ -120,7 +117,6 @@ class DashboardController extends Controller
                     })
                     ->count(),
                 
-                // Invoice Pelunasan yang pending (EXCLUDE dibatalkan)
                 'pending' => Invoice::where('tipe', 'Pelunasan')
                     ->whereIn('status', ['Belum Dibayar', 'Belum Lunas'])
                     ->whereHas('pesanan', function($q) {
@@ -128,7 +124,6 @@ class DashboardController extends Controller
                     })
                     ->count(),
                 
-                // Total nilai invoice Pelunasan (EXCLUDE dibatalkan dan pesanan dibatalkan)
                 'total_amount' => Invoice::where('tipe', 'Pelunasan')
                     ->where('status', '!=', 'Dibatalkan')
                     ->whereHas('pesanan', function($q) {
@@ -136,7 +131,6 @@ class DashboardController extends Controller
                     })
                     ->sum('jumlah'),
                 
-                // Total nilai invoice Pelunasan yang lunas
                 'lunas_amount' => Invoice::where('tipe', 'Pelunasan')
                     ->where('status', 'Lunas')
                     ->whereHas('pesanan', function($q) {
@@ -144,7 +138,6 @@ class DashboardController extends Controller
                     })
                     ->sum('jumlah'),
                 
-                // Total nilai invoice Pelunasan yang pending
                 'pending_amount' => Invoice::where('tipe', 'Pelunasan')
                     ->whereIn('status', ['Belum Dibayar', 'Belum Lunas'])
                     ->whereHas('pesanan', function($q) {
@@ -157,34 +150,42 @@ class DashboardController extends Controller
         // ==========================================
         // 📋 INVOICE PENDING (Perlu Perhatian) - EXCLUDE DIBATALKAN
         // ==========================================
-        $invoice_pending = Invoice::with(['pesanan.client', 'pesanan.layanan', 'pembayaran'])
+        $invoice_pending_query = Invoice::with(['pesanan.client', 'pesanan.layanan', 'pembayaran'])
             ->where(function($query) {
-                // Invoice belum dibayar ATAU ada pembayaran menunggu verifikasi
                 $query->whereIn('status', ['Belum Dibayar', 'Belum Lunas'])
                     ->orWhereHas('pembayaran', function($q) {
                         $q->where('status', 'Menunggu Verifikasi');
                     });
             })
-            // EXCLUDE invoice yang dibatalkan
             ->where('status', '!=', 'Dibatalkan')
-            // EXCLUDE invoice dari pesanan yang dibatalkan
             ->whereHas('pesanan', function($q) {
                 $q->where('status', '!=', 'Dibatalkan');
             })
-            ->whereIn('tipe', ['DP', 'Pelunasan'])
-            ->latest()
-            ->take(5)
-            ->get();
+            ->whereIn('tipe', ['DP', 'Pelunasan']);
+
+        // Apply search filter untuk invoice pending
+        if ($search) {
+            $invoice_pending_query->where(function($q) use ($search) {
+                $q->where('nomor_invoice', 'like', "%{$search}%")
+                  ->orWhereHas('pesanan', function($q2) use ($search) {
+                      $q2->where('kode_pesanan', 'like', "%{$search}%")
+                         ->orWhereHas('client', function($q3) use ($search) {
+                             $q3->where('name', 'like', "%{$search}%");
+                         });
+                  });
+            });
+        }
+
+        $invoice_pending = $invoice_pending_query->latest()->take(5)->get();
 
         // ==========================================
-        // 📊 PENDAPATAN BULAN INI VS BULAN LALU - EXCLUDE PESANAN DIBATALKAN
+        // 📊 PENDAPATAN BULAN INI VS BULAN LALU
         // ==========================================
         $current_month = date('m');
         $current_year = date('Y');
         $last_month = $current_month == 1 ? 12 : $current_month - 1;
         $last_year = $current_month == 1 ? $current_year - 1 : $current_year;
 
-        // ✅ Hanya hitung invoice yang lunas dari pesanan yang tidak dibatalkan
         $pendapatan_bulan_ini = Invoice::where('status', 'Lunas')
             ->whereHas('pesanan', function($q) {
                 $q->where('status', '!=', 'Dibatalkan');
@@ -201,7 +202,6 @@ class DashboardController extends Controller
             ->whereYear('created_at', $last_year)
             ->sum('jumlah');
 
-        // Hitung persentase pertumbuhan
         $persentase_pertumbuhan = $pendapatan_bulan_lalu > 0 
             ? (($pendapatan_bulan_ini - $pendapatan_bulan_lalu) / $pendapatan_bulan_lalu) * 100 
             : ($pendapatan_bulan_ini > 0 ? 100 : 0);
@@ -209,11 +209,23 @@ class DashboardController extends Controller
         // ==========================================
         // 📦 PESANAN TERBARU (EXCLUDE Dibatalkan)
         // ==========================================
-        $pesanan_terbaru = Pesanan::with(['client', 'layanan'])
-            ->where('status', '!=', 'Dibatalkan')
-            ->latest()
-            ->take(5)
-            ->get();
+        $pesanan_terbaru_query = Pesanan::with(['client', 'layanan'])
+            ->where('status', '!=', 'Dibatalkan');
+
+        // Apply search filter untuk pesanan terbaru
+        if ($search) {
+            $pesanan_terbaru_query->where(function($q) use ($search) {
+                $q->where('kode_pesanan', 'like', "%{$search}%")
+                  ->orWhereHas('client', function($q2) use ($search) {
+                      $q2->where('name', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('layanan', function($q2) use ($search) {
+                      $q2->where('nama_layanan', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $pesanan_terbaru = $pesanan_terbaru_query->latest()->take(5)->get();
 
         // ==========================================
         // 🔥 LAYANAN POPULER (EXCLUDE Pesanan Dibatalkan)
@@ -221,13 +233,13 @@ class DashboardController extends Controller
         $layanan_populer = Layanan::withCount(['pesanan' => function($query) {
                 $query->where('status', '!=', 'Dibatalkan');
             }])
-            ->having('pesanan_count', '>', 0) // Hanya tampilkan yang ada pesanan
+            ->having('pesanan_count', '>', 0)
             ->orderBy('pesanan_count', 'desc')
             ->take(10)
             ->get();
 
         // ==========================================
-        // 💳 PEMBAYARAN PENDING (Menunggu Verifikasi) - EXCLUDE PESANAN DIBATALKAN
+        // 💳 PEMBAYARAN PENDING
         // ==========================================
         $pembayaran_pending = Pembayaran::where('status', 'Menunggu Verifikasi')
             ->with(['invoice.pesanan.client'])
@@ -253,7 +265,7 @@ class DashboardController extends Controller
             ->get();
 
         // ==========================================
-        // ✏️ REVISI PENDING (EXCLUDE Pesanan Dibatalkan)
+        // ✏️ REVISI PENDING
         // ==========================================
         $revisi_pending = Revisi::where('status', 'Diminta')
             ->with(['pesanan.client'])
@@ -265,7 +277,7 @@ class DashboardController extends Controller
             ->get();
 
         // ==========================================
-        // 🏆 TOP CLIENTS (EXCLUDE Pesanan Dibatalkan) - HITUNG DARI INVOICE LUNAS
+        // 🏆 TOP CLIENTS
         // ==========================================
         $top_clients = User::where('role', 'client')
             ->withCount(['pesanan' => function($query) {
@@ -273,7 +285,6 @@ class DashboardController extends Controller
             }])
             ->get()
             ->map(function($client) {
-                // Hitung total pembelian dari invoice yang lunas dari pesanan tidak dibatalkan
                 $total_pembelian = Invoice::whereHas('pesanan', function($q) use ($client) {
                         $q->where('client_id', $client->id)
                           ->where('status', '!=', 'Dibatalkan');
@@ -316,10 +327,91 @@ class DashboardController extends Controller
             'client_terbaru' => $client_terbaru,
             'revisi_pending' => $revisi_pending,
             'top_clients' => $top_clients,
+            
+            // Search keyword
+            'search' => $search,
         ];
 
         return view('admin.dashboard', $data);
     }
+
+    // ==========================================
+    // 📊 CHART API ENDPOINTS
+    // ==========================================
+
+    /**
+     * Get chart data for completed orders per month
+     * EXCLUDE pesanan dengan status "Dibatalkan"
+     */
+    public function getChartPesanan(Request $request)
+    {
+        $year = $request->get('year', date('Y'));
+        
+        // Get completed orders grouped by month (EXCLUDE Dibatalkan)
+        $data = Pesanan::select(
+                DB::raw('MONTH(created_at) as month'),
+                DB::raw('COUNT(*) as total')
+            )
+            ->where('status', 'Selesai')
+            ->where('status', '!=', 'Dibatalkan') // Extra safety
+            ->whereYear('created_at', $year)
+            ->groupBy('month')
+            ->orderBy('month')
+            ->pluck('total', 'month');
+        
+        // Fill in missing months with 0
+        $chartData = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $chartData[] = (int) $data->get($i, 0);
+        }
+        
+        return response()->json([
+            'success' => true,
+            'data' => $chartData,
+            'year' => $year,
+            'total' => array_sum($chartData)
+        ]);
+    }
+
+    /**
+     * Get chart data for revenue per month
+     * EXCLUDE invoice dari pesanan yang dibatalkan
+     */
+    public function getChartPendapatan(Request $request)
+    {
+        $year = $request->get('year', date('Y'));
+        
+        // Get revenue from paid invoices grouped by month (EXCLUDE Dibatalkan)
+        $data = Invoice::select(
+                DB::raw('MONTH(created_at) as month'),
+                DB::raw('SUM(jumlah) as total')
+            )
+            ->where('status', 'Lunas')
+            ->whereHas('pesanan', function($q) {
+                $q->where('status', '!=', 'Dibatalkan');
+            })
+            ->whereYear('created_at', $year)
+            ->groupBy('month')
+            ->orderBy('month')
+            ->pluck('total', 'month');
+        
+        // Fill in missing months with 0
+        $chartData = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $chartData[] = (int) $data->get($i, 0);
+        }
+        
+        return response()->json([
+            'success' => true,
+            'data' => $chartData,
+            'year' => $year,
+            'total' => array_sum($chartData)
+        ]);
+    }
+
+    // ==========================================
+    // 👤 PROFIL METHODS (EXISTING CODE)
+    // ==========================================
 
     public function profil()
     {
@@ -358,7 +450,6 @@ class DashboardController extends Controller
         try {
             DB::beginTransaction();
 
-            // Siapkan data untuk update
             $dataToUpdate = [
                 'name' => $validated['name'],
                 'alamat' => $validated['alamat'],
@@ -370,7 +461,6 @@ class DashboardController extends Controller
                 'updated_at' => now(),
             ];
 
-            // Upload foto jika ada
             if ($request->hasFile('foto')) {
                 $dataToUpdate['foto'] = FileHelper::uploadFile(
                     $request->file('foto'),
@@ -379,7 +469,6 @@ class DashboardController extends Controller
                 );
             }
 
-            // Update user
             $user->update($dataToUpdate);
 
             DB::commit();
@@ -389,7 +478,6 @@ class DashboardController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             
-            // Hapus foto yang sudah diupload jika terjadi error
             if (isset($dataToUpdate['foto'])) {
                 FileHelper::deleteFile('users', $dataToUpdate['foto']);
             }
@@ -414,7 +502,6 @@ class DashboardController extends Controller
 
         $user = Auth::user();
 
-        // Cek password lama
         if (!Hash::check($validated['current_password'], $user->password)) {
             return back()->withErrors([
                 'current_password' => 'Password lama tidak sesuai.'
@@ -422,7 +509,6 @@ class DashboardController extends Controller
         }
 
         try {
-            // Update password
             $user->update([
                 'password' => Hash::make($validated['password']),
                 'updated_at' => now(),

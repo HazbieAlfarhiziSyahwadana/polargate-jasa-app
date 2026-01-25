@@ -119,6 +119,35 @@
                     @enderror
                 </div>
 
+                <!-- Info Rekening Dinamis - Muncul setelah pilih metode -->
+                <div id="accountInfo" class="mb-4 hidden">
+                    <div class="bg-gradient-to-r from-blue-50 to-blue-100 border-2 border-blue-300 rounded-lg p-4 shadow-sm animate-slideDown">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 mr-3">
+                                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-blue-900 mb-3 text-sm">💳 Transfer ke Rekening Berikut:</h4>
+                                <div id="accountDetails" class="bg-white rounded-lg p-4 border-2 border-blue-200 shadow-sm">
+                                    <!-- Akan diisi oleh JavaScript -->
+                                </div>
+                                <div class="mt-3 bg-yellow-50 border border-yellow-300 rounded-lg p-2">
+                                    <p class="text-xs text-yellow-800 flex items-start">
+                                        <svg class="w-4 h-4 mr-1 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span>Transfer sesuai <strong>nominal yang tertera di atas (Rp {{ number_format($invoice->jumlah, 0, ',', '.') }})</strong> untuk mempermudah verifikasi</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Bukti Transfer -->
                 <div class="mb-4">
                     <label for="bukti_pembayaran" class="block text-gray-700 text-sm font-medium mb-2">
@@ -164,35 +193,11 @@
 
     <!-- Sidebar Info -->
     <div class="space-y-6">
-        <!-- Informasi Rekening -->
-        <div class="card bg-blue-50 border border-blue-200">
-            <h3 class="font-semibold text-gray-800 mb-3">💳 Informasi Rekening</h3>
-            
-            <div class="space-y-3 text-sm">
-                <div class="bg-white p-3 rounded">
-                    <p class="text-xs text-gray-600 mb-1">Bank BCA</p>
-                    <p class="font-bold text-gray-900">1234567890</p>
-                    <p class="text-xs text-gray-600">a.n. PT Polargate Indonesia</p>
-                </div>
-                
-                <div class="bg-white p-3 rounded">
-                    <p class="text-xs text-gray-600 mb-1">Bank Mandiri</p>
-                    <p class="font-bold text-gray-900">0987654321</p>
-                    <p class="text-xs text-gray-600">a.n. PT Polargate Indonesia</p>
-                </div>
-                
-                <div class="bg-white p-3 rounded">
-                    <p class="text-xs text-gray-600 mb-1">OVO</p>
-                    <p class="font-bold text-gray-900">0812-3456-7890</p>
-                    <p class="text-xs text-gray-600">a.n. Polargate</p>
-                </div>
-            </div>
-        </div>
-
         <!-- Petunjuk -->
         <div class="card">
             <h3 class="font-semibold text-gray-800 mb-3">📝 Petunjuk Pembayaran</h3>
             <ol class="text-xs text-gray-700 space-y-2 list-decimal list-inside">
+                <li>Pilih metode pembayaran</li>
                 <li>Transfer sesuai jumlah tagihan</li>
                 <li>Screenshot/foto bukti transfer</li>
                 <li>Upload bukti pada form di samping</li>
@@ -207,6 +212,7 @@
             <ul class="text-xs text-gray-700 space-y-1">
                 <li>• Transfer tepat waktu sebelum jatuh tempo</li>
                 <li>• Pastikan bukti transfer jelas terbaca</li>
+                <li>• Transfer sesuai nominal yang tertera</li>
                 <li>• Hubungi CS jika ada kendala</li>
             </ul>
         </div>
@@ -215,6 +221,128 @@
 
 @push('scripts')
 <script>
+// Data rekening untuk setiap metode pembayaran
+const accountData = {
+    'Transfer Bank BCA': {
+        bank: 'Bank BCA',
+        number: '1234567890',
+        name: 'PT Polargate Indonesia'
+    },
+    'Transfer Bank Mandiri': {
+        bank: 'Bank Mandiri',
+        number: '0987654321',
+        name: 'PT Polargate Indonesia'
+    },
+    'Transfer Bank BNI': {
+        bank: 'Bank BNI',
+        number: '1122334455',
+        name: 'PT Polargate Indonesia'
+    },
+    'Transfer Bank BRI': {
+        bank: 'Bank BRI',
+        number: '5544332211',
+        name: 'PT Polargate Indonesia'
+    },
+    'E-Wallet (OVO)': {
+        bank: 'OVO',
+        number: '0812-3456-7890',
+        name: 'Polargate'
+    },
+    'E-Wallet (GoPay)': {
+        bank: 'GoPay',
+        number: '0812-3456-7890',
+        name: 'Polargate'
+    },
+    'E-Wallet (Dana)': {
+        bank: 'DANA',
+        number: '0812-3456-7890',
+        name: 'Polargate'
+    }
+};
+
+// Tampilkan info rekening saat metode dipilih
+document.getElementById('metode_pembayaran').addEventListener('change', function() {
+    const selectedMethod = this.value;
+    const accountInfo = document.getElementById('accountInfo');
+    const accountDetails = document.getElementById('accountDetails');
+    
+    if (selectedMethod && accountData[selectedMethod]) {
+        const account = accountData[selectedMethod];
+        
+        accountDetails.innerHTML = `
+            <div class="space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-gray-200">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Bank/E-Wallet</p>
+                        <p class="font-bold text-gray-900 text-lg">${account.bank}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 mb-1">Nomor Rekening</p>
+                    <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <p class="font-bold text-blue-600 text-2xl tracking-wider font-mono" id="accountNumber">${account.number}</p>
+                        <button type="button" onclick="copyAccountNumber()" class="text-xs bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all hover:shadow-md flex items-center space-x-1 font-semibold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Salin</span>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 mb-1">Atas Nama</p>
+                    <p class="font-semibold text-gray-900 text-base">${account.name}</p>
+                </div>
+            </div>
+        `;
+        
+        // Tampilkan dengan animasi
+        accountInfo.classList.remove('hidden');
+        
+        // Smooth scroll ke info rekening
+        setTimeout(() => {
+            accountInfo.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    } else {
+        // Sembunyikan jika tidak ada pilihan
+        accountInfo.classList.add('hidden');
+    }
+});
+
+// Fungsi copy nomor rekening
+function copyAccountNumber() {
+    const accountNumber = document.getElementById('accountNumber').textContent;
+    
+    // Gunakan clipboard API
+    navigator.clipboard.writeText(accountNumber).then(function() {
+        // Tampilkan notifikasi sukses
+        const btn = event.target.closest('button');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>Tersalin!</span>
+        `;
+        btn.classList.add('bg-green-600');
+        btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        
+        setTimeout(function() {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('bg-green-600');
+            btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        }, 2000);
+    }).catch(function(err) {
+        alert('Gagal menyalin nomor rekening');
+        console.error('Could not copy text: ', err);
+    });
+}
+
 // Preview image dan validasi
 function previewImage(event) {
     const preview = document.getElementById('imagePreview');
@@ -317,6 +445,14 @@ window.addEventListener('pageshow', function(event) {
         submitBtn.disabled = false;
         submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         btnText.textContent = 'Upload Bukti Pembayaran';
+    }
+});
+
+// Trigger change event jika ada value lama (dari old())
+document.addEventListener('DOMContentLoaded', function() {
+    const metodeSelect = document.getElementById('metode_pembayaran');
+    if (metodeSelect.value) {
+        metodeSelect.dispatchEvent(new Event('change'));
     }
 });
 </script>

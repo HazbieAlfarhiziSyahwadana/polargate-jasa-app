@@ -8,6 +8,7 @@ use App\Models\Pesanan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class LaporanController extends Controller
 {
@@ -122,6 +123,147 @@ class LaporanController extends Controller
         return view('admin.laporan.client', compact('clients', 'totalClient', 'clientAktif', 'clientBaru'));
     }
 
+    // ==================== PDF DOWNLOAD METHODS ====================
+    
+    public function downloadKeuanganPDF(Request $request)
+    {
+        // Query invoice dengan filter (hanya DP dan Pelunasan)
+        $query = Invoice::with(['pesanan.client', 'pesanan.layanan'])
+            ->whereIn('tipe', ['DP', 'Pelunasan']);
+
+        // Filter berdasarkan tipe invoice
+        if ($request->filled('tipe')) {
+            $query->where('tipe', $request->tipe);
+        }
+
+        // Filter berdasarkan status invoice
+        if ($request->filled('status_invoice')) {
+            $query->where('status', $request->status_invoice);
+        }
+
+        // Filter berdasarkan bulan
+        if ($request->filled('bulan')) {
+            $query->whereMonth('created_at', $request->bulan);
+        }
+
+        // Filter berdasarkan tahun
+        if ($request->filled('tahun')) {
+            $query->whereYear('created_at', $request->tahun);
+        } else {
+            $query->whereYear('created_at', date('Y'));
+        }
+
+        $invoices = $query->latest()->get();
+
+        // Prepare filter info
+        $filterInfo = [
+            'bulan' => $request->filled('bulan') ? date('F', mktime(0, 0, 0, $request->bulan, 1)) : 'Semua Bulan',
+            'tahun' => $request->input('tahun', date('Y')),
+            'tipe' => $request->input('tipe', 'Semua Tipe'),
+            'status' => $request->input('status_invoice', 'Semua Status')
+        ];
+
+        // Hitung statistik
+        $statistik = [
+            'total_invoice' => $invoices->count(),
+            'total_dp' => $invoices->where('tipe', 'DP')->sum('jumlah'),
+            'total_pelunasan' => $invoices->where('tipe', 'Pelunasan')->sum('jumlah'),
+            'total_lunas' => $invoices->where('status', 'Lunas')->sum('jumlah'),
+            'count_dp' => $invoices->where('tipe', 'DP')->count(),
+            'count_pelunasan' => $invoices->where('tipe', 'Pelunasan')->count(),
+            'count_lunas' => $invoices->where('status', 'Lunas')->count(),
+        ];
+
+        $pdf = Pdf::loadView('pdf.laporan-keuangan', [
+            'invoices' => $invoices,
+            'filterInfo' => $filterInfo,
+            'statistik' => $statistik
+        ])->setPaper('a4', 'landscape'); // landscape untuk tabel yang lebih lebar
+
+        return $pdf->download('laporan-keuangan-' . date('Y-m-d-His') . '.pdf');
+    }
+
+    public function downloadPemesananPDF(Request $request)
+    {
+        // Query pesanan dengan filter
+        $query = Pesanan::with(['client', 'layanan', 'paket']);
+
+        // Filter berdasarkan status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter berdasarkan layanan
+        if ($request->filled('layanan')) {
+            $query->where('layanan_id', $request->layanan);
+        }
+
+        $pesanan = $query->latest()->get();
+
+        // Prepare filter info
+        $filterInfo = [
+            'status' => $request->input('status', 'Semua Status'),
+            'layanan' => $request->filled('layanan') ? 
+                \App\Models\Layanan::find($request->layanan)->nama_layanan ?? 'Semua Layanan' : 
+                'Semua Layanan'
+        ];
+
+        // Hitung statistik
+        $statistik = [
+            'total_pesanan' => $pesanan->count(),
+            'total_nilai' => $pesanan->sum('total_harga'),
+            'count_pending' => $pesanan->where('status', 'Pending')->count(),
+            'count_proses' => $pesanan->whereIn('status', ['Diproses', 'Proses'])->count(),
+            'count_selesai' => $pesanan->where('status', 'Selesai')->count(),
+            'count_batal' => $pesanan->whereIn('status', ['Batal', 'Dibatalkan'])->count(),
+        ];
+
+        $pdf = Pdf::loadView('pdf.laporan-pemesanan', [
+            'pesanan' => $pesanan,
+            'filterInfo' => $filterInfo,
+            'statistik' => $statistik
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('laporan-pemesanan-' . date('Y-m-d-His') . '.pdf');
+    }
+
+    public function downloadClientPDF()
+    {
+        $clients = User::where('role', 'client')
+            ->with(['pesanan'])
+            ->latest()
+            ->get();
+
+        $filterInfo = [
+            'periode' => 'Semua Periode'
+        ];  
+
+        // Hitung statistik
+        $statistik = [
+            'total_client' => $clients->count(),
+            'client_aktif' => $clients->filter(function($client) {
+                return $client->pesanan->count() > 0;
+            })->count(),
+            'client_non_aktif' => $clients->filter(function($client) {
+                return $client->pesanan->count() == 0;
+            })->count(),
+            'client_baru' => User::where('role', 'client')
+                ->whereMonth('created_at', date('m'))
+                ->whereYear('created_at', date('Y'))
+                ->count()
+        ];
+
+        $pdf = Pdf::loadView('pdf.laporan-client', [
+            'clients' => $clients,
+            'filterInfo' => $filterInfo,
+            'statistik' => $statistik
+        ])->setPaper('a4');
+
+        return $pdf->download('laporan-client-' . date('Y-m-d-His') . '.pdf');
+    }
+
+    // ==================== CSV EXPORT METHODS (EXISTING) ====================
+    
     public function exportKeuangan(Request $request)
     {
         // Query invoice dengan filter (hanya DP dan Pelunasan)

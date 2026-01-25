@@ -254,9 +254,19 @@
     </div>
 
     <!-- Table Card -->
-    <div class="card overflow-hidden animate-slide delay-200">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
-            <h2 class="text-xl font-bold text-gray-800">Daftar Invoice (Pesanan Selesai)</h2>
+   <div class="card overflow-hidden animate-slide delay-200">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+        <h2 class="text-xl font-bold text-gray-800">Daftar Invoice (Pesanan Selesai)</h2>
+        <div class="flex gap-2">
+            <!-- Tombol Export PDF (BARU) -->
+            <a href="{{ route('admin.laporan.keuangan.download-pdf', request()->all()) }}" 
+               class="btn-primary text-sm inline-flex items-center gap-2" target="_blank">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export PDF
+            </a>
+            <!-- Tombol Export CSV (sudah ada) -->
             <a href="{{ route('admin.laporan.export-keuangan', request()->all()) }}" 
                class="btn-success text-sm inline-flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -265,6 +275,8 @@
                 Export CSV
             </a>
         </div>
+    </div>
+        
 
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
@@ -342,6 +354,7 @@
         </div>
     </div>
 </div>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
