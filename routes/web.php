@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PublicLayananController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PaketController as AdminPaketController;
@@ -40,6 +41,10 @@ use App\Http\Controllers\Client\ClientNotificationController;
 
 // ===== LANDING PAGE =====
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+
+// ===== PUBLIC LAYANAN =====
+Route::get('/layanan', [PublicLayananController::class, 'index'])->name('public.layanan.index');
+Route::get('/layanan/{layanan}', [PublicLayananController::class, 'show'])->name('public.layanan.show');
 
 // ===== ROUTE AUTHENTICATION =====
 // Login

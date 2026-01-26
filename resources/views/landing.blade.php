@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -265,10 +265,40 @@
             align-items: center;
             justify-content: center;
         }
+        .service-icon-container a {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .service-icon-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
         .service-icon-container i {
             font-size: 6rem;
             color: white;
             transition: all 0.4s;
+        }
+        .service-media-badge {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            background: rgba(15, 23, 42, 0.9);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .service-media-badge i {
+            font-size: 0.7rem;
+        }
+        .service-media-trigger {
+            position: relative;
         }
         .service-card:hover .service-icon-container i {
             transform: scale(1.2) rotate(5deg);
@@ -322,6 +352,15 @@
         .btn-service:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 25px rgba(30, 64, 175, 0.3);
+            color: white;
+        }
+        .btn-service-outline {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-service-outline:hover {
+            background: var(--primary);
             color: white;
         }
 
@@ -672,127 +711,107 @@
                 <p>Solusi lengkap untuk kebutuhan multimedia dan IT bisnis Anda</p>
             </div>
 
-            <!-- Multimedia -->
-            <div class="category-section">
-                <div class="category-header" data-aos="fade-up">
-                    <span class="category-badge"><i class="fas fa-film me-2"></i>Multimedia Services</span>
-                </div>
-                <div class="row g-4">
-                    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                        <div class="service-card">
-                            <div class="service-icon-container"><i class="fas fa-cube"></i></div>
-                            <div class="service-body">
-                                <h4 class="service-name">Animasi 3D</h4>
-                                <p class="service-description">Ciptakan visual 3D yang memukau untuk presentasi produk, iklan, dan konten digital Anda dengan teknologi terkini</p>
-                                <ul class="service-features">
-                                    <li><i class="fas fa-check-circle"></i>Modeling & Texturing</li>
-                                    <li><i class="fas fa-check-circle"></i>Character Animation</li>
-                                    <li><i class="fas fa-check-circle"></i>Product Visualization</li>
-                                </ul>
-                            </div>
-                            <div class="service-card-footer">
-                                <a href="{{ route('login') }}" class="btn-service"><i class="fas fa-arrow-right me-2"></i>Pesan Sekarang</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                        <div class="service-card">
-                            <div class="service-icon-container"><i class="fas fa-magic"></i></div>
-                            <div class="service-body">
-                                <h4 class="service-name">Visual Effect</h4>
-                                <p class="service-description">Efek visual sinematik berkualitas Hollywood untuk meningkatkan kualitas video dan konten multimedia Anda</p>
-                                <ul class="service-features">
-                                    <li><i class="fas fa-check-circle"></i>Motion Graphics</li>
-                                    <li><i class="fas fa-check-circle"></i>Compositing</li>
-                                    <li><i class="fas fa-check-circle"></i>Color Grading</li>
-                                </ul>
-                            </div>
-                            <div class="service-card-footer">
-                                <a href="{{ route('login') }}" class="btn-service"><i class="fas fa-arrow-right me-2"></i>Pesan Sekarang</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                        <div class="service-card">
-                            <div class="service-icon-container"><i class="fas fa-video"></i></div>
-                            <div class="service-body">
-                                <h4 class="service-name">Video Company Profile</h4>
-                                <p class="service-description">Video profil perusahaan profesional yang menarik untuk meningkatkan brand image dan kredibilitas bisnis Anda</p>
-                                <ul class="service-features">
-                                    <li><i class="fas fa-check-circle"></i>Konsep Kreatif</li>
-                                    <li><i class="fas fa-check-circle"></i>Produksi Berkualitas</li>
-                                    <li><i class="fas fa-check-circle"></i>Post Production</li>
-                                </ul>
-                            </div>
-                            <div class="service-card-footer">
-                                <a href="{{ route('login') }}" class="btn-service"><i class="fas fa-arrow-right me-2"></i>Pesan Sekarang</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
-                        <div class="service-card">
-                            <div class="service-icon-container"><i class="fas fa-tv"></i></div>
-                            <div class="service-body">
-                                <h4 class="service-name">TVC (TV Commercial)</h4>
-                                <p class="service-description">Iklan televisi yang menarik dan efektif untuk meningkatkan awareness dan penjualan produk Anda</p>
-                                <ul class="service-features">
-                                    <li><i class="fas fa-check-circle"></i>Storyboard Design</li>
-                                    <li><i class="fas fa-check-circle"></i>Professional Shooting</li>
-                                    <li><i class="fas fa-check-circle"></i>TV-Ready Format</li>
-                                </ul>
-                            </div>
-                            <div class="service-card-footer">
-                                <a href="{{ route('login') }}" class="btn-service"><i class="fas fa-arrow-right me-2"></i>Pesan Sekarang</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @php
+                $kategoriConfig = [
+                    'Multimedia' => [
+                        'label' => 'Multimedia Services',
+                        'icon' => 'fa-film',
+                    ],
+                    'IT' => [
+                        'label' => 'IT Development',
+                        'icon' => 'fa-laptop-code',
+                    ],
+                ];
+            @endphp
 
-            <!-- IT Services -->
-            <div class="category-section">
-                <div class="category-header" data-aos="fade-up">
-                    <span class="category-badge"><i class="fas fa-laptop-code me-2"></i>IT Development</span>
-                </div>
-                <div class="row g-4 justify-content-center">
-                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                        <div class="service-card">
-                            <div class="service-icon-container"><i class="fas fa-code"></i></div>
-                            <div class="service-body">
-                                <h4 class="service-name">Web Developer</h4>
-                                <p class="service-description">Website modern, responsif, dan SEO-friendly untuk meningkatkan online presence bisnis Anda</p>
-                                <ul class="service-features">
-                                    <li><i class="fas fa-check-circle"></i>Responsive Design</li>
-                                    <li><i class="fas fa-check-circle"></i>SEO Optimization</li>
-                                    <li><i class="fas fa-check-circle"></i>CMS Integration</li>
-                                    <li><i class="fas fa-check-circle"></i>E-Commerce Ready</li>
-                                </ul>
-                            </div>
-                            <div class="service-card-footer">
-                                <a href="{{ route('login') }}" class="btn-service"><i class="fas fa-arrow-right me-2"></i>Pesan Sekarang</a>
-                            </div>
-                        </div>
+            @foreach($kategoriConfig as $kategoriKey => $kategoriMeta)
+                @php
+                    $kategoriItems = $layananByKategori->get($kategoriKey, collect());
+                @endphp
+                <div class="category-section">
+                    <div class="category-header" data-aos="fade-up">
+                        <span class="category-badge">
+                            <i class="fas {{ $kategoriMeta['icon'] }} me-2"></i>{{ $kategoriMeta['label'] }}
+                        </span>
                     </div>
-                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                        <div class="service-card">
-                            <div class="service-icon-container"><i class="fas fa-mobile-alt"></i></div>
-                            <div class="service-body">
-                                <h4 class="service-name">Apps Developer</h4>
-                                <p class="service-description">Aplikasi mobile Android & iOS dengan fitur lengkap, user-friendly, dan performa optimal</p>
-                                <ul class="service-features">
-                                    <li><i class="fas fa-check-circle"></i>Android & iOS</li>
-                                    <li><i class="fas fa-check-circle"></i>Cross Platform</li>
-                                    <li><i class="fas fa-check-circle"></i>API Integration</li>
-                                    <li><i class="fas fa-check-circle"></i>Cloud Services</li>
-                                </ul>
+                    <div class="row g-4 {{ $kategoriKey === 'IT' ? 'justify-content-center' : '' }}">
+                        @forelse($kategoriItems as $index => $item)
+                            @php
+                                $paketData = $item->paket->map(function ($paket) {
+                                    return [
+                                        'nama' => $paket->nama_paket,
+                                        'harga' => $paket->harga,
+                                        'deskripsi' => $paket->deskripsi,
+                                    ];
+                                });
+                                $addonData = $item->addons->map(function ($addon) {
+                                    return [
+                                        'nama' => $addon->nama_addon,
+                                        'harga' => $addon->harga,
+                                    ];
+                                });
+                            @endphp
+                            <div class="col-lg-{{ $kategoriKey === 'IT' ? '4' : '3' }} col-md-6" data-aos="fade-up" data-aos-delay="{{ min(($index + 1) * 100, 400) }}">
+                            <div class="service-card">
+                                <div class="service-icon-container">
+                                        @if($item->has_image)
+                                            <a href="#"
+                                               class="service-media-trigger"
+                                               data-bs-toggle="modal"
+                                               data-bs-target="#serviceMediaModal"
+                                               data-title="{{ $item->nama_layanan }}"
+                                               data-image="{{ $item->gambar_url }}"
+                                               data-video="{{ $item->has_video ? ($item->youtube_embed_url ?? $item->video_url) : '' }}"
+                                               aria-label="Lihat media {{ $item->nama_layanan }}">
+                                                <img src="{{ $item->gambar_url }}" alt="{{ $item->nama_layanan }}">
+                                                <span class="service-media-badge">
+                                                    <i class="fas {{ $item->has_video ? 'fa-play' : 'fa-image' }}"></i>
+                                                    {{ $item->has_video ? 'Video' : 'Gambar' }}
+                                                </span>
+                                            </a>
+                                        @else
+                                            <i class="fas {{ $kategoriKey === 'IT' ? 'fa-code' : 'fa-cube' }}"></i>
+                                        @endif
+                                </div>
+                                <div class="service-body">
+                                    <h4 class="service-name">{{ $item->nama_layanan }}</h4>
+                                    <p class="service-description">{{ $item->deskripsi }}</p>
+                                        <div class="mb-3">
+                                            <span class="text-uppercase text-muted small d-block">Mulai dari</span>
+                                            <span class="fw-bold text-primary" style="font-size: 1.2rem;">Rp {{ number_format($item->harga_mulai, 0, ',', '.') }}</span>
+                                        </div>
+                                        @if($item->paket->count() > 0)
+                                            <ul class="service-features">
+                                                @foreach($item->paket->take(3) as $paket)
+                                                    <li><i class="fas fa-check-circle"></i>{{ $paket->nama_paket }}</li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    </div>
+                                @php
+                                    $orderTarget = route('client.pesanan.create', $item);
+                                    $orderLink = auth()->check()
+                                        ? $orderTarget
+                                        : route('login', ['redirect' => $orderTarget]);
+                                @endphp
+                                <div class="service-card-footer d-grid gap-2">
+                                    <a href="{{ route('public.layanan.show', $item) }}" class="btn-service btn-service-outline">
+                                        <i class="fas fa-circle-info me-2"></i>Lihat Detail
+                                    </a>
+                                    <a href="{{ $orderLink }}" class="btn-service">
+                                        <i class="fas fa-arrow-right me-2"></i>Pesan Sekarang
+                                    </a>
+                                </div>
                             </div>
-                            <div class="service-card-footer">
-                                <a href="{{ route('login') }}" class="btn-service"><i class="fas fa-arrow-right me-2"></i>Pesan Sekarang</a>
                             </div>
-                        </div>
+                        @empty
+                            <div class="col-12">
+                                <div class="text-center text-muted py-4">Belum ada layanan untuk kategori ini.</div>
+                            </div>
+                        @endforelse
                     </div>
                 </div>
-            </div>
+            @endforeach
 
             <div class="text-center mt-5" data-aos="fade-up">
                 <p class="lead mb-4">Siap untuk memulai proyek Anda?</p>
@@ -990,6 +1009,21 @@
     </a>
     <div class="scroll-to-top" id="scrollToTop"><i class="fas fa-arrow-up"></i></div>
 
+    <!-- Media Modal -->
+    <div class="modal fade" id="serviceMediaModal" tabindex="-1" aria-labelledby="serviceMediaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="serviceMediaLabel">Media Layanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="serviceMediaContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
@@ -1029,8 +1063,12 @@
 
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', e => {
+                const href = anchor.getAttribute('href');
+                if (!href || !href.startsWith('#')) {
+                    return;
+                }
                 e.preventDefault();
-                const target = document.querySelector(anchor.getAttribute('href'));
+                const target = document.querySelector(href);
                 if (target) {
                     window.scrollTo({top: target.offsetTop - 80, behavior: 'smooth'});
                     document.querySelector('.navbar-collapse').classList.remove('show');
@@ -1068,7 +1106,43 @@
         const statsSection = document.querySelector('.stats-section');
         if (statsSection) observer.observe(statsSection);
 
+        const mediaModal = document.getElementById('serviceMediaModal');
+        if (mediaModal) {
+            mediaModal.addEventListener('show.bs.modal', event => {
+                const trigger = event.relatedTarget;
+                const imageUrl = trigger ? trigger.getAttribute('data-image') : '';
+                const videoUrl = trigger ? trigger.getAttribute('data-video') : '';
+                const title = trigger ? trigger.getAttribute('data-title') : 'Media Layanan';
+                const content = document.getElementById('serviceMediaContent');
+                const label = document.getElementById('serviceMediaLabel');
+
+                if (label) label.textContent = title || 'Media Layanan';
+                if (!content) return;
+
+                if (videoUrl) {
+                    const src = `${videoUrl}${videoUrl.includes('?') ? '&' : '?'}autoplay=1`;
+                    content.innerHTML = `
+                        <div class="ratio ratio-16x9">
+                            <iframe src="${src}" title="Video layanan" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    `;
+                } else if (imageUrl) {
+                    content.innerHTML = `
+                        <img src="${imageUrl}" alt="${title || 'Gambar layanan'}" class="w-100" style="max-height: 520px; object-fit: contain;">
+                    `;
+                } else {
+                    content.innerHTML = '<div class="p-4 text-center text-muted">Media tidak tersedia.</div>';
+                }
+            });
+            mediaModal.addEventListener('hidden.bs.modal', () => {
+                const content = document.getElementById('serviceMediaContent');
+                if (content) content.innerHTML = '';
+            });
+        }
+
         console.log('PT Polargate Indonesia Kreasi - Landing Page v1.0.0');
     </script>
 </body>
 </html>
+
+

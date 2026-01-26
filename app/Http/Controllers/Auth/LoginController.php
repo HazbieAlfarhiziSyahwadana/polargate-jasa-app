@@ -8,10 +8,13 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    public function showLoginForm()
+    public function showLoginForm(Request $request)
     {
         if (Auth::check()) {
             return $this->redirectBasedOnRole();
+        }
+        if ($request->filled('redirect')) {
+            $request->session()->put('url.intended', $request->input('redirect'));
         }
         return view('auth.login');
     }

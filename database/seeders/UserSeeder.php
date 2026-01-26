@@ -34,7 +34,7 @@ class UserSeeder extends Seeder
             'tanggal_lahir' => '2002-01-13',
             'usia' => 23,
             'no_telepon' => '081291568820',
-            'email' => 'hazbiealfarhizi@email.com',
+            'email' => 'hazbiealfarhizi@gmail.com',
             'password' => Hash::make('hazbie123'),
             'role' => 'client',
             'is_active' => true,
